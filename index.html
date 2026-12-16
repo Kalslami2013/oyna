@@ -115,6 +115,14 @@ button{font:inherit;color:inherit}
 .prog i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
 .combo{font-family:var(--round);font-weight:700;color:var(--orange);min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
 .pbody{flex:1;display:flex;flex-direction:column;gap:16px;padding-block:10px 190px}
+.tbox{display:flex;justify-content:center;margin-top:6px}
+.tin{width:100%;max-width:460px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow),inset 0 0 0 1.5px var(--sep);font-family:var(--round);font-size:24px;font-weight:600;padding:14px 16px;color:var(--ink);text-align:center;outline:none}
+.tin:focus{box-shadow:var(--shadow),inset 0 0 0 2px var(--tint)}.tin.num{font-size:30px;letter-spacing:1px}
+.kb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;direction:ltr;margin-top:10px}
+.kk{border:0;min-width:42px;height:44px;border-radius:10px;background:var(--card);box-shadow:var(--shadow),inset 0 0 0 1px var(--sep);font-size:21px;font-weight:700;color:var(--ink);cursor:pointer}
+.kk:active{transform:scale(.94)}.dbad{color:#fff;background:var(--red);border-radius:4px;padding:0 2px}
+.btn.ghostb{background:var(--card);color:var(--tint);box-shadow:inset 0 0 0 1.5px var(--tint)}
+.opts.one{grid-template-columns:1fr}
 .qlabel{font-size:22px;font-weight:700;line-height:1.35;margin:0;text-wrap:balance}
 .qlabel small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
 .prompt{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:16px 18px;flex-wrap:wrap;box-shadow:var(--shadow)}
@@ -1571,6 +1579,73 @@ function variants(word){const out=new Set();const w=word.replace(/[.,?!]/g,'');
     if(sw&&i>1)for(const r of sw)out.add(w.slice(0,i)+r+w.slice(i+1))}
   out.delete(w);return [...out]}
 
+/* ===================== mastery games: data ===================== */
+// minimal pairs: two real words that differ in one sound Arabic speakers mix up
+const PAIRS=[
+["kır","ريف","kir","وسخ","ı / i"],["kıl","شعرة","kil","طين","ı / i"],["dış","خارج","diş","سِنّ","ı / i"],["tıp","الطب","tip","نوع / شكل","ı / i"],
+["göl","بحيرة","gol","هدف (في الكرة)","o / ö"],["kör","أعمى","kor","جمرة","o / ö"],["öl","مُت","ol","كُن","o / ö"],["son","آخر","sön","انطفئ","o / ö"],
+["kul","عبد","kül","رماد","u / ü"],["un","طحين","ün","شهرة","u / ü"],["uç","طِر / طرف","üç","ثلاثة","u / ü"],["sur","سور","sür","قُد / ادهن","u / ü"],["kur","أسِّس","kür","علاج / حِمية","u / ü"],
+["su","ماء","şu","ذاك","s / ş"],["kas","عضلة","kaş","حاجب","s / ş"],["tas","طاسة","taş","حجر","s / ş"],["bas","اضغط","baş","رأس","s / ş"],["sis","ضباب","şiş","سيخ","s / ş"],["sal","طوف","şal","شال","s / ş"],
+["cam","زجاج","çam","صنوبر","c / ç"],["can","روح","çan","جرس","c / ç"],["sac","صفيحة معدن","saç","شعر الرأس","c / ç"],["acı","مُرّ / ألم","açı","زاوية","c / ç"],
+["at","حصان","et","لحم","a / e"],["kal","ابقَ","kel","أصلع","a / e"],["dal","غصن","del","اثقب","a / e"]
+];
+// what do you say? a Turkish line and the natural reply
+const REPLY=[
+["Teşekkür ederim.","شكراً لك.","Rica ederim.","عفواً."],
+["Kolay gelsin!","يعطيك العافية!","Sağ ol!","شكراً!"],
+["Geçmiş olsun.","سلامتك.","Sağ olun, teşekkürler.","شكراً لكم."],
+["Afiyet olsun!","بالعافية!","Teşekkürler, elinize sağlık.","شكراً، سلمت يداك."],
+["Hoş geldiniz!","أهلاً بكم!","Hoş bulduk!","أهلاً بكم (ردّ الترحيب)."],
+["Nasılsın?","كيف حالك؟","İyiyim, teşekkürler. Sen?","بخير، شكراً. وأنت؟"],
+["Çok yaşa!","يرحمك الله! (بعد العطاس)","Sen de gör!","وأنت كذلك (الردّ التقليدي)."],
+["Hayırlı olsun!","مبارك! (لبيت أو عمل جديد)","Teşekkür ederiz.","شكراً لكم."],
+["Kusura bakma, geç kaldım.","لا تؤاخذني، تأخرت.","Önemli değil.","لا بأس."],
+["İyi geceler!","تصبح على خير!","Sana da iyi geceler!","وأنت من أهله!"],
+["Görüşürüz!","نلتقي!","Görüşmek üzere!","إلى اللقاء!"],
+["Bayramınız kutlu olsun!","عيدكم مبارك!","Sizin de bayramınız kutlu olsun!","وعيدكم مبارك أيضاً!"],
+["Başınız sağ olsun.","عظّم الله أجركم.","Dostlar sağ olsun.","شكراً لكم (ردّ التعزية)."],
+["Elinize sağlık, yemek çok güzel olmuş.","سلمت يداك، الطعام لذيذ جداً.","Afiyet olsun!","بالعافية!"],
+["İyi yolculuklar!","رحلة سعيدة!","Teşekkürler, görüşürüz!","شكراً، نلتقي!"],
+["Hayırlı işler!","أعمالاً مباركة!","Sağ olun!","شكراً!"],
+["Günaydın!","صباح الخير!","Günaydın, nasılsınız?","صباح الخير، كيف حالكم؟"],
+["Ne içersiniz?","ماذا تشربون؟","Bir çay, lütfen.","شاي من فضلك."],
+["Kaç yaşındasın?","كم عمرك؟","Otuz yaşındayım.","عمري ثلاثون عاماً."],
+["Nerelisiniz?","من أين أنتم؟","Yemenliyim.","أنا يمني."],
+["Adınız ne?","ما اسمك؟","Adım Kamal.","اسمي كمال."],
+["Ne iş yapıyorsunuz?","ما عملك؟","Gazeteciyim.","أنا صحفي."],
+["Başka bir şey ister misiniz?","هل تريدون شيئاً آخر؟","Hayır, teşekkürler. Hesap lütfen.","لا، شكراً. الحساب من فضلك."],
+["Buyurun, ne almak istersiniz?","تفضّل، ماذا تريد أن تشتري؟","Bir kilo domates, lütfen.","كيلو طماطم من فضلك."],
+["Nereye gidiyoruz?","إلى أين نذهب؟ (سائق التاكسي)","Taksim'e, lütfen.","إلى تقسيم من فضلك."],
+["Kartla mı, nakit mi?","بالبطاقة أم نقداً؟","Kartla ödeyeceğim.","سأدفع بالبطاقة."],
+["Doğum günün kutlu olsun!","عيد ميلاد سعيد!","Çok teşekkür ederim!","شكراً جزيلاً!"],
+["Yeni yılınız kutlu olsun!","سنة جديدة سعيدة!","Sizin de!","ولكم أيضاً!"],
+["Hoşça kal!","مع السلامة (يقولها المغادر).","Güle güle!","مع السلامة (يقولها الباقي)."],
+["Özür dilerim.","أعتذر.","Sorun değil.","لا مشكلة."],
+["Tebrikler, işe girdin!","مبروك، حصلت على العمل!","Teşekkürler, çok sevindim.","شكراً، فرحت كثيراً."],
+["Buyurun, oturun.","تفضّل، اجلس.","Teşekkür ederim.","شكراً لك."],
+["Çay ister misin?","هل تريد شاياً؟","Olur, teşekkürler.","حسناً، شكراً."],
+["İyi şanslar!","حظاً سعيداً!","Teşekkürler!","شكراً!"],
+["Saat kaç?","كم الساعة؟","Saat üç buçuk.","الساعة الثالثة والنصف."],
+["Anladın mı?","هل فهمت؟","Anlamadım, tekrar eder misin?","لم أفهم، هل تعيد؟"]
+];
+// tense detective: d = -dı, m = -mış, y = -iyor, e = -ecek, r = geniş zaman
+const TENSE_L={d:["ماضٍ مؤكد ‎-dı","حدث وأنت متأكد منه"],m:["ماضٍ منقول ‎-mış","سمعته من غيرك أو اكتشفته"],y:["يحدث الآن ‎-iyor","جارٍ في هذه اللحظة أو هذه الأيام"],e:["مستقبل ‎-ecek","سيحدث"],r:["عادة أو حقيقة ‎-ir / -er","يحدث دائماً أو عادةً"]};
+const ZAMAN=[
+["Dün akşam annemi aradım.","اتصلت بأمي مساء أمس.","d"],["Geçen hafta İzmir'e gittik.","ذهبنا إلى إزمير الأسبوع الماضي.","d"],["Kahvaltıda simit yedim.","أكلت السميت في الفطور.","d"],["Toplantı saat beşte bitti.","انتهى الاجتماع في الخامسة.","d"],["Bu sabah otobüsü kaçırdım.","فاتتني الحافلة هذا الصباح.","d"],["Çocuklar bütün gün oynadı.","لعب الأطفال طوال اليوم.","d"],["Haberi dün akşam yazdım.","كتبت الخبر مساء أمس.","d"],["Geçen yıl yeni bir ev aldık.","اشترينا بيتاً جديداً العام الماضي.","d"],["Film çok güzeldi.","كان الفيلم جميلاً جداً.","d"],["Dün gece çok yağmur yağdı.","هطل مطر كثير ليلة أمس.","d"],
+["Ali İzmir'e taşınmış.","يقال إن علي انتقل إلى إزمير.","m"],["Bakan istifa etmiş.","استقال الوزير، حسب الأخبار.","m"],["Gece kar yağmış!","لقد ثلجت في الليل!","m"],["Komşumuz hastanedeymiş.","يقال إن جارنا في المستشفى.","m"],["Bir varmış, bir yokmuş.","كان يا ما كان.","m"],["Ahmet sınavı kazanmış.","يقال إن أحمد نجح في الامتحان.","m"],["Bu lokanta çok pahalıymış.","يقال إن هذا المطعم غالٍ جداً.","m"],["Telefonumu evde unutmuşum!","نسيت هاتفي في البيت!","m"],["Toplantı iptal olmuş.","يبدو أن الاجتماع أُلغي.","m"],["Eskiden burada bir cami varmış.","يقال إنه كان هنا جامع في الماضي.","m"],
+["Şu anda yemek yapıyorum.","أطبخ الآن.","y"],["Bak, yağmur yağıyor!","انظر، إنها تمطر!","y"],["Çocuklar bahçede oynuyor.","الأطفال يلعبون في الحديقة.","y"],["Telefonla konuşuyorum, bekle lütfen.","أتكلم بالهاتف، انتظر من فضلك.","y"],["Annem televizyon izliyor.","أمي تشاهد التلفاز.","y"],["Ne yapıyorsun?","ماذا تفعل؟","y"],["Otobüs geliyor, koş!","الحافلة قادمة، اركض!","y"],["Bu günlerde Türkçe öğreniyorum.","أتعلم التركية هذه الأيام.","y"],["Kapı çalıyor.","الباب يُطرق.","y"],["Bebek uyuyor, sessiz ol.","الطفل نائم، اهدأ.","y"],
+["Yarın Ankara'ya gideceğim.","سأذهب إلى أنقرة غداً.","e"],["Toplantı saat onda başlayacak.","سيبدأ الاجتماع في العاشرة.","e"],["Akşam seni arayacağım.","سأتصل بك مساءً.","e"],["Gelecek yıl ehliyet alacağım.","سأحصل على رخصة القيادة العام القادم.","e"],["Bu yaz tatile çıkacağız.","سنخرج في عطلة هذا الصيف.","e"],["Yarın kar yağacak.","ستثلج غداً.","e"],["Bakan yarın açıklama yapacak.","سيدلي الوزير بتصريح غداً.","e"],["Partiye gelecek misin?","هل ستأتي إلى الحفلة؟","e"],["Seneye yeni bir eve taşınacağız.","سننتقل إلى بيت جديد السنة القادمة.","e"],["Haberi akşam yayımlayacağız.","سننشر الخبر مساءً.","e"],
+["Her sabah çay içerim.","أشرب الشاي كل صباح.","r"],["Su yüz derecede kaynar.","يغلي الماء عند مئة درجة.","r"],["Babam her gün gazete okur.","أبي يقرأ الجريدة كل يوم.","r"],["Ben et yemem.","لا آكل اللحم.","r"],["Kediler balık sever.","القطط تحب السمك.","r"],["Bankalar pazar günü çalışmaz.","البنوك لا تعمل يوم الأحد.","r"],["Hafta sonları geç kalkarız.","نستيقظ متأخرين في عطلة نهاية الأسبوع.","r"],["Türkler misafiri çok sever.","الأتراك يحبون الضيف كثيراً.","r"],["Kışın burada kar yağar.","في الشتاء يتساقط الثلج هنا.","r"],["Annem çok güzel yemek yapar.","أمي تطبخ طعاماً لذيذاً.","r"]
+];
+// number hunter: what you hear → digits (times as h:mm)
+const SAYI=[
+["On beş.","15"],["Yirmi yedi.","27"],["Kırk iki.","42"],["Altmış sekiz.","68"],["Doksan dokuz.","99"],["Yüz on.","110"],["İki yüz elli.","250"],["Üç yüz kırk.","340"],["Beş yüz.","500"],["Yedi yüz yetmiş beş.","775"],["Bin.","1000"],["Bin iki yüz.","1200"],["İki bin yirmi altı.","2026"],["On bir.","11"],["Otuz üç.","33"],["Elli altı.","56"],["Yetmiş dört.","74"],["Seksen bir.","81"],["Dokuz yüz doksan.","990"],["Dört bin beş yüz.","4500"],
+["Kırk beş lira.","45"],["İki yüz seksen lira.","280"],["Bin beş yüz lira.","1500"],["Yüz yirmi beş lira.","125"],["Altı yüz lira.","600"],["Üç bin lira.","3000"],
+["Saat üç buçuk.","3:30"],["Saat dokuz.","9:00"],["Saat on ikiyi çeyrek geçiyor.","12:15"],["Saat yediye çeyrek var.","6:45"],["Saat beşi on geçiyor.","5:10"],["Saat sekize yirmi var.","7:40"],["Saat on bir buçuk.","11:30"],["Saat iki.","2:00"]
+];
+
+const A2Q=[[1,"الأمر","«اجلس» لصديقك:","Otur",["Oturun","Otursun","Oturma"]],[1,"الأمر","«لا تتأخروا» (siz):","Geç kalmayın",["Geç kalma","Geç kalmasın","Geç kalın"]],[1,"الأمر","«ليأتِ أحمد»:","Ahmet gelsin",["Ahmet gel","Ahmet gelin","Ahmet gelme"]],[1,"الأمر","نفي «okusun»:","okumasın",["okusunma","okumasun","okumuyor"]],[1,"الأمر","ماذا تقول لشخص مريض؟","Geçmiş olsun",["Afiyet olsun","Hayırlı olsun","Kolay gelsin"]],[1,"الأمر","«انتظروا من فضلكم»:","Lütfen bekleyin",["Lütfen bekle","Lütfen beklesin","Lütfen beklemeyin"]],[1,"الرغبة والاقتراح","«سآخذ شاياً» (طلب في المقهى):","Bir çay alayım",["Bir çay al","Bir çay alsın","Bir çay alın"]],[1,"الرغبة والاقتراح","«لنذهب»:","Gidelim",["Gideyim","Gitsin","Gidin"]],[1,"الرغبة والاقتراح","«هل نجلس هنا؟»:","Burada oturalım mı?",["Burada otur mu?","Burada otursun mu?","Burada oturun mu?"]],[1,"الرغبة والاقتراح","نفي «gidelim»:","gitmeyelim",["gidmeyelim","gitmelim","gidelim değil"]],[1,"الرغبة والاقتراح","«دعني أدفع الحساب»:","Hesabı ben ödeyeyim",["Hesabı sen öde","Hesabı ödesin","Hesabı ödeyin"]],[1,"الرغبة والاقتراح","«içmek» مع ben:","içeyim",["içayım","içelim","içsin"]],[1,"اللواحق -lı و-sız و-lık","«قهوة بلا سكر»:","şekersiz kahve",["şekerli kahve","şekerlik kahve","şekersız kahve"]],[1,"اللواحق -lı و-sız و-lık","«بيت بحديقة»:","bahçeli ev",["bahçesiz ev","bahçelik ev","bahçeyli ev"]],[1,"اللواحق -lı و-sız و-lık","«نظارة» (من göz):","gözlük",["gözlü","gözsüz","gözlik"]],[1,"اللواحق -lı و-sız و-lık","«الصداقة»:","arkadaşlık",["arkadaşlı","arkadaşsız","arkadaşlik"]],[1,"اللواحق -lı و-sız و-lık","«مالح»:","tuzlu",["tuzluk","tuzsuz","tuzli"]],[1,"اللواحق -lı و-sız و-lık","«عاطل عن العمل»:","işsiz",["işli","işlik","işsüz"]],[2,"الماضي -dı","«ذهبتُ»:","gittim",["gitdim","gidtim","gittin"]],[2,"الماضي -dı","«لم نرَ»:","görmedik",["görmedim","görmedi","görmüyoruz"]],[2,"الماضي -dı","«yapmak» مع ben في الماضي:","yaptım",["yapdım","yaptın","yaptık"]],[2,"الماضي -dı","«هل أكلتَ؟»:","Yedin mi?",["Yedinmi?","Yedi misin?","Yedin mı?"]],[2,"الماضي -dı","«هم لعبوا»:","oynadılar",["oynadık","oynadınız","oynuyorlar"]],[2,"الماضي -dı","أي كلمة تأتي مع الماضي؟","dün",["yarın","şimdi","her gün"]],[2,"«كان» مع الأسماء، وçünkü","«كنتُ متعباً»:","Yorgundum",["Yorgunum","Yorgundu","Yorgun değilim"]],[2,"«كان» مع الأسماء، وçünkü","«كنا في البيت»:","Evdeydik",["Evdeyiz","Evdeydim","Evdedik"]],[2,"«كان» مع الأسماء، وçünkü","«لم يكن الفيلم جميلاً»:","Film güzel değildi",["Film güzel yoktu","Film güzeldi","Film güzel değil"]],[2,"«كان» مع الأسماء، وçünkü","«هل كان المتحف مفتوحاً؟»:","Müze açık mıydı?",["Müze açıktı mı?","Müze açık mı?","Müze açıkmıydı mı?"]],[2,"«كان» مع الأسماء، وçünkü","«لم آتِ ___ كنت مريضاً»:","çünkü",["bu sebeple","ama","ve"]],[2,"«كان» مع الأسماء، وçünkü","«كان هنا منتزه»:","Burada bir park vardı",["Burada bir park var","Burada bir parktı","Burada bir park yoktu"]],[2,"ile: مع / بواسطة","«بالحافلة»:","otobüsle",["otobüsla","otobüsyle","otobüste"]],[2,"ile: مع / بواسطة","«بالسيارة»:","arabayla",["arabala","arabaile","arabada"]],[2,"ile: مع / بواسطة","«معي»:","benimle",["benle","bende","beniyle"]],[2,"ile: مع / بواسطة","«مع مَن؟»:","Kiminle?",["Kimle mi?","Kiminde?","Kime?"]],[2,"ile: مع / بواسطة","«بالقلم»:","kalemle",["kalemla","kalemde","kalemi"]],[2,"ile: مع / بواسطة","«ile» في «Ali ile Ayşe» تعني:","و",["في","من","إلى"]],[3,"المستقبل -ecek","«سأذهب»:","gideceğim",["gitceğim","gidecekim","gidiyorum"]],[3,"المستقبل -ecek","«لن نأتي»:","gelmeyeceğiz",["gelmeceğiz","gelmeyeceğim","gelmiyoruz"]],[3,"المستقبل -ecek","«هل ستأتي؟» (sen):","Gelecek misin?",["Geleceksin mi?","Gelecekmisin?","Gelir misin?"]],[3,"المستقبل -ecek","«yemek» مع ben في المستقبل:","yiyeceğim",["yeyeceğim","yemeceğim","yiyecekim"]],[3,"المستقبل -ecek","«سيبدأ الاجتماع»:","Toplantı başlayacak",["Toplantı başladı","Toplantı başlıyor","Toplantı başlasın"]],[3,"المستقبل -ecek","أي كلمة تأتي مع المستقبل؟","yarın",["dün","geçen hafta","eskiden"]],[3,"«سأكون» مع الأسماء","«سأكون في البيت»:","Evde olacağım",["Evdeyim","Evdeydim","Evde olayım"]],[3,"«سأكون» مع الأسماء","«سيكون الطقس جميلاً»:","Hava güzel olacak",["Hava güzeldi","Hava güzel","Hava güzel olsun"]],[3,"«سأكون» مع الأسماء","«لن أكون في المكتب»:","Ofiste olmayacağım",["Ofiste değilim","Ofiste olmadım","Ofiste yokum"]],[3,"«سأكون» مع الأسماء","«هل ستكون جاهزاً؟»:","Hazır olacak mısın?",["Hazır mısın?","Hazır olacaksın mı?","Hazırdın mı?"]],[3,"«سأكون» مع الأسماء","«سيكون عندنا ضيوف»:","Misafirlerimiz olacak",["Misafirlerimiz var","Misafirlerimiz vardı","Misafir olacağız"]],[3,"«سأكون» مع الأسماء","«سأصبح طبيباً»:","Doktor olacağım",["Doktorum","Doktor oldum","Doktor olayım"]],[3,"gibi وkadar: المقارنة","«مثلي»:","benim gibi",["ben gibi","beni gibi","bende gibi"]],[3,"gibi وkadar: المقارنة","«طويل بقدر علي»:","Ali kadar uzun",["Ali gibi kadar uzun","Ali'den uzun","Ali kadar uzunu"]],[3,"gibi وkadar: المقارنة","«حتى المساء»:","akşama kadar",["akşam kadar","akşamda kadar","akşamdan kadar"]],[3,"gibi وkadar: المقارنة","«أبيض كالثلج»:","kar gibi beyaz",["karlı beyaz","kara gibi beyaz","karda gibi beyaz"]],[3,"gibi وkadar: المقارنة","«أنقرة ليست مزدحمة بقدر إسطنبول»:","Ankara İstanbul kadar kalabalık değil",["Ankara İstanbul gibi kalabalık","Ankara İstanbul'dan kalabalık","Ankara İstanbul kadar kalabalık"]],[3,"gibi وkadar: المقارنة","«حقيبة مثل هذه»:","bunun gibi bir çanta",["bunu gibi bir çanta","bunda gibi bir çanta","bundan gibi bir çanta"]],[4,"الماضي المنقول -mış","«يقال إنه جاء»:","gelmiş",["geldi","geliyor","gelecek"]],[4,"الماضي المنقول -mış","«لم يرَ» بـ ‎-mış:","görmemiş",["görmedi","görmüyor","görmeyecek"]],[4,"الماضي المنقول -mış","بداية الحكايات التركية:","Bir varmış, bir yokmuş",["Bir vardı, bir yoktu","Bir var, bir yok","Bir olacak, bir olmayacak"]],[4,"الماضي المنقول -mış","«يبدو أن المتحف مغلق»:","Müze kapalıymış",["Müze kapalıydı","Müze kapalı","Müze kapalı olacak"]],[4,"الماضي المنقول -mış","«نسيت هاتفي!» (اكتشاف مفاجئ):","Telefonumu unutmuşum!",["Telefonumu unutacağım!","Telefonumu unutuyorum!","Telefonumu unutayım!"]],[4,"الماضي المنقول -mış","«هل جاء؟» بـ ‎-mış:","Gelmiş mi?",["Gelmişmi?","Geldi mış?","Gelmiş misin mi?"]],[4,"المبالغة والتصغير","«أبيض تماماً»:","bembeyaz",["bebeyaz","besbeyaz","beyazca"]],[4,"المبالغة والتصغير","«أخضر تماماً»:","yemyeşil",["yeşilcik","yepyeşil","yesyeşil"]],[4,"المبالغة والتصغير","«صغير جداً»:","küçücük",["küçükçük","küküçük","küçükcağız"]],[4,"المبالغة والتصغير","«نظيف تماماً»:","tertemiz",["temtemiz","testemiz","temizcik"]],[4,"المبالغة والتصغير","«الرجل المسكين»:","adamcağız",["adamcık","adamca","apadam"]],[4,"المبالغة والتصغير","«كبير نوعاً ما»:","büyükçe",["büyücük","bümbüyük","büyükcağız"]],[4,"diye ونقل الكلام، وhem / ne / ya","«لا أشرب الشاي ولا القهوة»:","Ne çay ne kahve içiyorum",["Hem çay hem kahve içiyorum","Ya çay ya kahve içiyorum","Çay diye kahve içiyorum"]],[4,"diye ونقل الكلام، وhem / ne / ya","«إما اليوم أو غداً»:","ya bugün ya yarın",["ne bugün ne yarın","hem bugün hem yarın","bugün diye yarın"]],[4,"diye ونقل الكلام، وhem / ne / ya","«رخيص وجميل معاً»:","hem ucuz hem güzel",["ne ucuz ne güzel","ya ucuz ya güzel","ucuz diye güzel"]],[4,"diye ونقل الكلام، وhem / ne / ya","«سأل: متى نذهب؟»:","\"Ne zaman gidiyoruz?\" diye sordu",["\"Ne zaman gidiyoruz?\" sordu diye","\"Ne zaman gidiyoruz?\" diye dedi sordu","\"Ne zaman gidiyoruz?\" diyor sordu"]],[4,"diye ونقل الكلام، وhem / ne / ya","«ne … ne» تعني:","لا … ولا",["إما … أو","كلاهما","لأن"]],[4,"diye ونقل الكلام، وhem / ne / ya","«قال: حسناً»:","\"Tamam\" dedi",["\"Tamam\" diye","\"Tamam\" sordu","\"Tamam\" diyecek miş"]],[5,"المضارع الواسع","«أشرب» (عادة يومية):","içerim",["içtim","içeceğim","içeyim"]],[5,"المضارع الواسع","«لا آكل»:","yemem",["yemezim","yemezem","yemiyim"]],[5,"المضارع الواسع","«gelmek» مع o:","gelir",["geler","gelür","gelmez"]],[5,"المضارع الواسع","«هل تشرب قهوة؟» (عرض مهذب):","Kahve içer misin?",["Kahve içersin mi?","Kahve içerim mi?","Kahve içmez misin mi?"]],[5,"المضارع الواسع","«okumak» مع ben:","okurum",["okuyurum","okarım","okırım"]],[5,"المضارع الواسع","«نحن لا نذهب»:","gitmeyiz",["gitmezız","gitmemiz","gitmezük"]],[5,"الطلب والرجاء بأدب","«هل تفتحون النافذة؟» (بأدب):","Pencereyi açar mısınız?",["Pencereyi açın mı?","Pencereyi açsın mı?","Pencereyi açarım mı?"]],[5,"الطلب والرجاء بأدب","«هل يمكنني الجلوس هنا؟»:","Buraya oturabilir miyim?",["Buraya oturur musunuz?","Buraya oturabilir misiniz?","Buraya otursun mu?"]],[5,"الطلب والرجاء بأدب","«هل يمكنكم مساعدتي؟»:","Bana yardım edebilir misiniz?",["Bana yardım ederim mi?","Bana yardım edin mi?","Bana yardım edeceğim mi?"]],[5,"الطلب والرجاء بأدب","ماذا تقول حين ترفض بأدب؟","Kusura bakmayın",["Afiyet olsun","Hayırlı olsun","Geçmiş olsun"]],[5,"الطلب والرجاء بأدب","«هل تعطيني الملح؟» (للصديق):","Tuzu verir misin?",["Tuzu ver misin?","Tuzu verir misiniz mi?","Tuzu verdin mi?"]],[5,"الطلب والرجاء بأدب","ردّك على «شكراً»:","Rica ederim",["Kusura bakmayın","Affedersiniz","Zahmet olmazsa"]],[5,"اللاحقة -dır: التأكيد والتخمين","«أنقرة عاصمة تركيا» (رسمي):","Ankara Türkiye'nin başkentidir",["Ankara Türkiye'nin başkentiydi","Ankara Türkiye'nin başkentiymiş","Ankara Türkiye'nin başkenti olsun"]],[5,"اللاحقة -dır: التأكيد والتخمين","«لا بدّ أنك متعب»:","Yorgunsundur",["Yorgundun","Yorgun musun","Yorgun olacaksın"]],[5,"اللاحقة -dır: التأكيد والتخمين","«أتعلم التركية منذ سنتين»:","İki yıldır Türkçe öğreniyorum",["İki yıl önce Türkçe öğreniyorum","İki yılda Türkçe öğrendim","İki yıla Türkçe öğreniyorum"]],[5,"اللاحقة -dır: التأكيد والتخمين","«لعله نائم»:","Uyuyordur",["Uyudu","Uyuyacak","Uyusun"]],[5,"اللاحقة -dır: التأكيد والتخمين","‎-dır مع «evde»:","evdedir",["evdedır","evdetir","evdeydir"]],[5,"اللاحقة -dır: التأكيد والتخمين","«التدخين مضرّ بالصحة»:","Sigara içmek sağlığa zararlıdır",["Sigara içmek sağlığa zararlıydı","Sigara içmek sağlığa zararlıymış","Sigara içmek sağlığa zararlı olsun"]],[6,"القدرة -ebil","«أستطيع السباحة»:","Yüzebilirim",["Yüzerebilirim","Yüzebilirmiyim","Yüzeceğim"]],[6,"القدرة -ebil","«لا أستطيع المجيء»:","Gelemem",["Gelebilmem","Gelmeyebilirim","Gelmem"]],[6,"القدرة -ebil","«لم أستطع النوم»:","Uyuyamadım",["Uyuyabilmedim","Uyumadım","Uyuyamıyorum"]],[6,"القدرة -ebil","«هل تستطيع قيادة السيارة؟»:","Araba kullanabilir misin?",["Araba kullanabilirsin mi?","Araba kullanır mısın bilir?","Araba kullanamaz mısın mi?"]],[6,"القدرة -ebil","«okumak» مع القدرة وben:","okuyabilirim",["okubilirim","okuyabilerim","okuyebilirim"]],[6,"القدرة -ebil","«لا تستطيع» (sen):","yapamazsın",["yapabilmezsin","yapamasın","yapmazsın"]],[6,"استعمالات -ebil: الإذن والاحتمال والاقتراح","«هل يمكنني الدخول؟»:","Girebilir miyim?",["Giremez miyim?","Girebilirim mi?","Girer misin?"]],[6,"استعمالات -ebil: الإذن والاحتمال والاقتراح","«قد تمطر غداً»:","Yarın yağmur yağabilir",["Yarın yağmur yağamaz","Yarın yağmur yağdı","Yarın yağmur yağsın"]],[6,"استعمالات -ebil: الإذن والاحتمال والاقتراح","«قد لا يأتي»:","Gelmeyebilir",["Gelemez","Gelmez","Gelemeyebilir"]],[6,"استعمالات -ebil: الإذن والاحتمال والاقتراح","«لا يستطيع أن يأتي»:","Gelemez",["Gelmeyebilir","Gelebilir","Gelmesin"]],[6,"استعمالات -ebil: الإذن والاحتمال والاقتراح","«يمكنك أن تذهب إلى المتحف» (اقتراح):","Müzeye gidebilirsin",["Müzeye gidemezsin","Müzeye gidebilir miyim","Müzeye gidiyor musun"]],[6,"استعمالات -ebil: الإذن والاحتمال والاقتراح","«لا يمكنكم التصوير هنا»:","Burada fotoğraf çekemezsiniz",["Burada fotoğraf çekebilirsiniz","Burada fotoğraf çekmeyebilirsiniz","Burada fotoğraf çekiniz"]],[6,"الربط بـ -ıp و-madan","«جئت إلى البيت وأكلت»:","Eve gelip yemek yedim",["Eve gelmeden yemek yedim","Eve geldip yemek yedim","Eve gelip yemek yiyip"]],[6,"الربط بـ -ıp و-madan","«خرجت دون أن أفطر»:","Kahvaltı yapmadan çıktım",["Kahvaltı yapıp çıktım","Kahvaltı yapmayıp çıktım","Kahvaltı yapmadım çıktım"]],[6,"الربط بـ -ıp و-madan","«قبل أن تنام»:","yatmadan önce",["yatıp önce","yatmadan sonra","yatarak önce"]],[6,"الربط بـ -ıp و-madan","«okumak» مع ‎-ıp:","okuyup",["okuup","okıp","okuyıp"]],[6,"الربط بـ -ıp و-madan","«لا تتكلم دون أن تفكر»:","Düşünmeden konuşma",["Düşünüp konuşma","Düşünmeden konuşuyorsun","Düşünme konuşmadan"]],[6,"الربط بـ -ıp و-madan","«يعمل دون توقف»:","Durmadan çalışıyor",["Durup çalışıyor","Durmayıp çalışıyor","Duracak çalışıyor"]]];
+
 /* ===================== game factories ===================== */
 const GAMES={
  learn:{t:'تعلّم كلمات',s:'بطاقات قصيرة ثم اختبار سريع',from:'من Drops وMemrise',c:'c-blue',g:'Aa'},
@@ -1592,7 +1667,7 @@ const trRoot=t=>lower(String(t||'')).split(' ')[0].slice(0,4);
 function clash(a,b){if(a.tr===b.tr||a.ar===b.ar)return true;const pa=arParts(a.ar),pb=arParts(b.ar);if(pa.some(x=>pb.some(y=>x===y||(x.length>2&&y.length>2&&(x.includes(y)||y.includes(x))))))return true;const ra=trRoot(a.tr),rb=trRoot(b.tr);return ra.length>=4&&ra===rb}
 function arDistract(v,n=3){const ok=VOCAB.filter(x=>!clash(v,x));const same=ok.filter(x=>x.cat===v.cat);const pool=same.length>=n?same:ok;const out=[];for(const x of shuffle(pool)){if(out.every(y=>!clash(x,y)))out.push(x);if(out.length===n)break}return out}
 function poolWords(){const learned=VOCAB.filter(v=>P.srs[v.tr]);return learned.length>=8?learned:VOCAB}
-function makeItems(type,arg){
+function makeItems(type,arg){const mm=makeMastery(type);if(mm)return mm;
   if(type==='review'){let due=dueWords();if(!due.length)due=Object.keys(P.srs).filter(w=>W[w]);
     return shuffle(due).slice(0,12).map(w=>{const v=W[w];const r=Math.random();
       if(r<.4)return mcq(`<div class="prompt"><span class="tr">${esc(v.tr)}</span>${spkBtn(v.tr)}</div>`,[v.ar,...arDistract(v).map(x=>x.ar)],v.ar,{q:'ماذا تعني؟',word:v.tr,say:v.tr,note:v.note});
@@ -1622,11 +1697,113 @@ function start(type,arg){
   if(type==='role'){S.screen='talk';render();return}
   if(type==='kahoot'){kNew();S.screen='kahoot';render();return}
   if(type==='review'&&!Object.keys(P.srs).length){toast('تعلّم بعض الكلمات أولًا');S.screen='cats';render();return}
-  if(type==='listen'&&!ttsReady){toast('لا يوجد صوت تركي على هذا الجهاز');return}
+  if((type==='listen'||AUDIO_GAMES.includes(type))&&!ttsReady){toast('لا يوجد صوت تركي على هذا الجهاز');return}
   const items=makeItems(type,arg);if(!items.length){toast('لا عناصر كافية بعد');return}
-  G={type,items,i:0,ok:0,xp:0,combo:0,best:0,state:'q',sel:[],t0:Date.now(),missed:[]};S.screen='play';render();autoSay();
+  G={type,items,i:0,ok:0,xp:0,combo:0,best:0,state:'q',sel:[],typed:'',t0:Date.now(),missed:[]};S.screen='play';render();autoSay();
 }
-function autoSay(){const it=G&&G.items[G.i];if(it&&it.autoSay&&ttsReady)setTimeout(()=>speak(it.say),300)}
+function autoSay(){const it=G&&G.items[G.i];if(it&&it.autoSay&&ttsReady)setTimeout(()=>speak(it.sayQ||it.say),300);if(it&&it.kind==='type'&&matchMedia('(pointer:fine)').matches)setTimeout(()=>{const x=$('#tIn');x&&x.focus()},50)}
+
+/* ===================== mastery games: logic =====================
+   nine games built on how a language is absorbed: hear before you read (pairs, dikte, sayi),
+   answer like a native (reply), feel the grammar (zaman, a2), say it aloud (echo),
+   own the spelling (spell), and a short mixed daily challenge (daily). */
+Object.assign(GAMES,{
+ daily:{t:'تحدّي اليوم',s:'12 سؤالاً من كل الألعاب في 4 دقائق',from:'',c:'c-gold',g:'★'},
+ pairs:{t:'الأذن الذهبية',s:'kır أم kir؟ ميّز الحروف التي تختلط على العربي',from:'',c:'c-red',g:'ı|i'},
+ dikte:{t:'الإملاء بالسمع',s:'اسمع واكتب بالحروف التركية',from:'',c:'c-blue',g:'✎'},
+ echo:{t:'الصدى',s:'اسمع الجملة وردّدها بصوتك',from:'',c:'c-ok',g:'◎'},
+ reply:{t:'ماذا تقول؟',s:'الردّ الصحيح كما يقوله الأتراك',from:'',c:'c-teal',g:'↩'},
+ zaman:{t:'محقق الأزمنة',s:'اسمع الجملة: متى حدث هذا؟',from:'',c:'c-gold',g:'⏱'},
+ spell:{t:'الحروف المبعثرة',s:'رتّب الحروف لتكتب الكلمة',from:'',c:'c-blue',g:'abc'},
+ sayi:{t:'صياد الأرقام',s:'أسعار وساعات وأرقام: اسمع واكتبها',from:'',c:'c-gold',g:'42'},
+ a2:{t:'تمارين منهج A2',s:'108 أسئلة من دروس منهج A2 في أوزان',from:'',c:'c-teal',g:'A2'}
+});
+const AUDIO_GAMES=['pairs','dikte','echo','sayi','zaman','daily'];
+const hasAr=s=>/[\u0600-\u06FF]/.test(s);
+const normT=s=>lower(String(s||'')).replace(/[’'`]/g,'').replace(/[.,!?;:"“”()…«»\-]/g,' ').replace(/\s+/g,' ').trim();
+const foldT=s=>s.replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/[âà]/g,'a').replace(/î/g,'i').replace(/û/g,'u');
+const bigSpk=t=>`<div style="text-align:center">${spkBtn(t,1)}<div style="margin-top:4px"><button class="link" data-act="slow" data-t="${esc(t)}">أبطأ</button></div></div>`;
+const oneWord=v=>/^[a-zçğıöşüâî]{3,9}$/.test(lower(v.tr));
+function mkPairs(n){return pick(PAIRS,n).map(p=>{const k=Math.random()<.5?0:2;const w=p[k];
+  return mcq(bigSpk(w),[p[0],p[2]],w,{q:'استمع جيداً: أيّ كلمة سمعت؟',trOpts:1,two:1,say:w,autoSay:1,
+    why:`${spkBtn(p[0])} <b class="tr">${esc(p[0])}</b> = ${esc(p[1])} &nbsp;·&nbsp; ${spkBtn(p[2])} <b class="tr">${esc(p[2])}</b> = ${esc(p[3])}<br>الفرق في الحرفين: <b class="tr">${esc(p[4])}</b>`})})}
+function mkReply(n){return pick(REPLY,n).map(r=>{const others=pick(REPLY.filter(x=>x[2]!==r[2]),3).map(x=>x[2]);
+  return mcq(`<div class="prompt"><span class="tr" style="font-size:24px">${esc(r[0])}</span>${spkBtn(r[0])}<span style="color:var(--muted);width:100%">${esc(r[1])}</span></div>`,[r[2],...others],r[2],{q:'قيل لك هذا. بماذا تردّ؟',trOpts:1,one:1,say:r[2],sayQ:r[0],autoSay:1,why:`<span class="tr">${esc(r[2])}</span> = ${esc(r[3])}`})})}
+function mkZaman(n){const ks=Object.keys(TENSE_L);const out=[];const per=Math.max(1,Math.ceil(n/ks.length));
+  ks.forEach(k=>out.push(...pick(ZAMAN.filter(z=>z[2]===k),per)));
+  return pick(out,n).map(z=>mcq(`<div class="prompt" style="flex-direction:column;align-items:center">${spkBtn(z[0],1)}<span class="tr" style="font-size:21px;text-align:center">${esc(z[0])}</span></div>`,ks.map(k=>TENSE_L[k][0]),TENSE_L[z[2]][0],{q:'متى يحدث هذا؟',say:z[0],autoSay:1,why:`${esc(z[1])}<br><b>${esc(TENSE_L[z[2]][0])}</b>: ${esc(TENSE_L[z[2]][1])}`}))}
+function mkDikte(nw,ns){const ws=pick(poolWords().filter(oneWord),nw).map(v=>({kind:'type',mode:'tr',say:v.tr,answer:v.tr,ar:v.ar,autoSay:1,noWhy:1}));
+  const ss=pick(SENTS.filter(s=>s.tr.split(' ').length<=5),ns).map(s=>({kind:'type',mode:'tr',say:s.tr,answer:s.tr,ar:s.ar,autoSay:1,noWhy:1}));
+  return [...ws,...ss]}
+function mkSayi(n){return pick(SAYI,n).map(s=>({kind:'type',mode:'num',say:s[0],answer:s[1],autoSay:1,noWhy:1}))}
+function mkEcho(){const a=pick(SENTS.filter(s=>s.tr.split(' ').length<=6),3).map(s=>[s.tr,s.ar]);const b=pick(ZAMAN,3).map(z=>[z[0],z[1]]);const c=pick(REPLY,2).map(r=>[r[2],r[3]]);
+  return [...a,...b,...c].map(([tr,ar])=>({kind:'echo',say:tr,answer:tr,ar,autoSay:1,noWhy:1}))}
+const SIM={'ı':'i','i':'ı','o':'ö','ö':'o','u':'ü','ü':'u','s':'ş','ş':'s','c':'ç','ç':'c','g':'ğ','ğ':'g','a':'e','e':'a'};
+function mkSpell(n){let pool=poolWords().filter(v=>oneWord(v)&&lower(v.tr).length<=8);if(pool.length<n)pool=VOCAB.filter(v=>oneWord(v)&&lower(v.tr).length<=8);
+  return pick(pool,n).map(v=>{const w=lower(v.tr);const ls=[...w];const dec=[];for(const ch of shuffle(ls)){const d=SIM[ch];if(d&&!ls.includes(d)&&!dec.includes(d))dec.push(d);if(dec.length===2)break}
+    while(dec.length<2){const r='aeiklmnrstyz'[Math.random()*12|0];if(!dec.includes(r))dec.push(r)}
+    return {kind:'spell',v,word:v.tr,say:v.tr,answer:w,autoSay:1,noWhy:1,letters:shuffle([...ls,...dec])}})}
+function mkA2(n){return pick(A2Q,n).map(q=>{const tr=!hasAr(q[3])&&q[4].every(x=>!hasAr(x));const opts=[q[3],...q[4]];
+  return mcq(`<div class="prompt" style="flex-direction:column;align-items:stretch;gap:6px"><small style="color:var(--muted)">الوحدة ${q[0]} · ${esc(q[1])}</small><div style="font-size:19px;font-weight:600" dir="auto">${esc(q[2])}</div></div>`,opts,q[3],{q:'منهج A2',trOpts:tr?1:0,one:opts.some(o=>o.length>13)?1:0,say:tr?q[3]:''})})}
+function makeMastery(type){
+  if(type==='pairs')return mkPairs(12);
+  if(type==='reply')return mkReply(10);
+  if(type==='zaman')return mkZaman(10);
+  if(type==='dikte')return shuffle(mkDikte(5,4));
+  if(type==='sayi')return mkSayi(10);
+  if(type==='echo')return mkEcho();
+  if(type==='spell')return mkSpell(8);
+  if(type==='a2')return mkA2(10);
+  if(type==='daily')return [...mkPairs(2),...mkReply(2),...mkZaman(2),...mkSpell(2),...mkDikte(1,1),...mkSayi(1),...mkA2(1)];
+  return null}
+/* ---- rendering of the new kinds ---- */
+const TKEYS=['ç','ğ','ı','İ','ö','ş','ü'];
+function vMastery(it){
+  if(it.kind==='type'){const num=it.mode==='num';
+    return `<p class="qlabel">${num?'اسمع واكتب الرقم':'اسمع واكتب ما تسمعه'}<small>${num?'بالأرقام: 250 أو 3:30':'بالحروف التركية'}</small></p>${bigSpk(it.say)}
+     <div class="tbox"><input id="tIn" class="tin ${num?'num':''}" ${num?'inputmode="decimal"':''} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" dir="ltr" value="${esc(G.typed||'')}" ${G.state!=='q'?'disabled':''} placeholder="${num?'...':'yaz...'}"></div>
+     ${num||G.state!=='q'?'':`<div class="kb">${TKEYS.map(k=>`<button class="kk tr" data-act="tkey" data-k="${k}">${k}</button>`).join('')}</div>`}`}
+  if(it.kind==='spell'){const chosen=G.sel.map(i=>it.letters[i]);
+    return `<p class="qlabel">رتّب الحروف لتكتب<small style="font-size:24px;color:var(--ink);font-weight:700;margin-top:4px">«${esc(it.v.ar)}»</small></p>${spkBtn(it.say)?`<div style="text-align:center">${spkBtn(it.say)}</div>`:''}
+     <div class="answer word">${chosen.length?chosen.map((t,k)=>`<button class="tile" data-act="unsel" data-k="${k}">${esc(t)}</button>`).join(''):'<span style="color:var(--muted);font-size:15px;font-family:var(--font)">اضغط الحروف بالترتيب (في حرفين زائدين)</span>'}</div>
+     <div class="tiles">${it.letters.map((t,i)=>`<button class="tile ${G.sel.includes(i)?'used':''}" data-act="sel" data-i="${i}">${esc(t)}</button>`).join('')}</div>`}
+  if(it.kind==='echo'){const mic=SRec()&&!hasClaude();
+    return `<p class="qlabel">اسمع، ثم قلها بصوتك<small>ردّد مثل الصدى: نفس السرعة ونفس النغمة</small></p>
+     <div class="prompt" style="flex-direction:column;align-items:center;text-align:center">${spkBtn(it.say,1)}<span class="tr" style="font-size:24px">${esc(it.say)}</span><span style="color:var(--muted)">${esc(it.ar)}</span><button class="link" data-act="slow" data-t="${esc(it.say)}">أبطأ</button></div>
+     ${G.state==='q'?`<div class="stack" style="gap:10px">${mic?`<button class="btn" data-act="emic" ${it.listening?'disabled':''}>${it.listening?'أسمعك الآن… تكلّم':'🎤 قلها الآن'}</button>`:''}<button class="btn ${mic?'ghostb':''}" data-act="eself">قلتها بصوتي ✓</button>${mic?'':'<p class="gfoot" style="text-align:center">قلها بصوت مسموع ثم اضغط. الميكروفون يعمل في نسخة الهاتف.</p>'}</div>`:''}`}
+  return ''}
+function diffHtml(got,ans){const g=foldT(normT(got)),a=normT(ans);const fa=foldT(a);
+  if(g!==fa)return `<b class="tr">${esc(ans)}</b>`;const gn=normT(got);
+  return `<b class="tr" dir="ltr">${[...a].map((c,i)=>c!==gn[i]?`<span class="dbad">${esc(c)}</span>`:esc(c)).join('')}</b>`}
+function mkDetail(it,ok){
+  if(it.kind==='type'){if(it.mode==='num')return `<p><b class="tr">${esc(it.say)}</b> = <b dir="ltr">${esc(it.answer)}</b></p>${!ok&&it.got?`<p>كتبت: <bdi dir="ltr">${esc(it.got)}</bdi></p>`:''}`;
+    return `<p class="pair">${it.near?diffHtml(it.got,it.answer):`<b class="tr">${esc(it.answer)}</b>`} = ${esc(it.ar)}</p>${it.near?'<p>قريبة جداً! انتبه للحرف الملوّن بالأحمر: في التركية كل حرف يغيّر المعنى.</p>':!ok&&it.got?`<p>كتبت: <bdi class="tr" dir="ltr">${esc(it.got)}</bdi></p>`:''}`}
+  if(it.kind==='spell')return `<p class="pair"><b class="tr">${esc(it.v.tr)}</b> = ${esc(it.v.ar)}</p>${it.v.note?`<p class="origin">💡 ${/^من «/.test(it.v.note)?'أصلها '+esc(it.v.note):esc(it.v.note)}</p>`:''}`;
+  if(it.kind==='echo')return `<p class="pair"><b class="tr">${esc(it.say)}</b></p><p>${esc(it.ar)}</p>${it.heard!=null?`<p>سمعتُ منك: <bdi class="tr" dir="ltr">${esc(it.heard||'…')}</bdi> · ${Math.round((it.score||0)*100)}%</p>`:''}${!ok?`<p><button class="link" data-act="eretry" style="color:inherit;text-decoration:underline">حاول مرة أخرى</button></p>`:''}`;
+  return ''}
+function softOk(pts){const it=G.items[G.i];G.ok++;G.combo++;G.best=Math.max(G.best,G.combo);G.xp+=pts;G.state='ok';render();if(ttsReady)speak(it.say)}
+function tCheck(){const it=G.items[G.i];if(!it||it.kind!=='type'||G.state!=='q')return;const v=(($('#tIn')||{}).value||G.typed||'').trim();if(!v){toast('اكتب ما سمعته أولاً');return}it.got=v;
+  if(it.mode==='num'){const d=s=>String(s).replace(/[^0-9]/g,'');const a=it.answer,g=d(v);answer(g===d(a)||(/:00$/.test(a)&&g===a.split(':')[0])||(/^0/.test(a)&&g===d(a).replace(/^0/,'')));return}
+  const g=normT(v),a=normT(it.answer);if(g===a){answer(true);return}
+  if(foldT(g)===foldT(a)){it.near=true;softOk(6);return}
+  answer(false)}
+function SRec(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function echoScore(heard,target){const T=foldT(normT(target)).split(' ').filter(Boolean),H=foldT(normT(heard)).split(' ').filter(Boolean);if(!T.length)return 0;
+  let hit=0;for(const t of T){let best=0;for(const h of H){const s=1-lev(t,h)/Math.max(t.length,h.length);if(s>best)best=s}if(best>=.75)hit++}return hit/T.length}
+function eMic(){const it=G.items[G.i];const R=SRec();if(!R||G.state!=='q'||it.listening)return;
+  try{stopAll();const r=new R();r.lang='tr-TR';r.interimResults=false;r.maxAlternatives=4;let got=false;it.listening=true;render();
+    r.onresult=e=>{got=true;const alts=[...e.results[0]].map(x=>x.transcript);let best=alts[0]||'',bs=-1;for(const a of alts){const s=echoScore(a,it.say);if(s>bs){bs=s;best=a}}
+      it.listening=false;it.heard=best;it.score=bs;answer(bs>=.7)};
+    r.onerror=r.onend=()=>{if(got)return;got=true;it.listening=false;render();toast('لم أسمع جيداً، اقترب من الهاتف وحاول مرة أخرى')};
+    r.start()}catch{it.listening=false;render();toast('الميكروفون غير متاح هنا')}}
+function mkAct(a,el){const it=G&&G.items[G.i];if(!it)return;
+  if(a==='tkey'){const inp=$('#tIn');if(!inp)return;const k=el.dataset.k;const s=inp.selectionStart??inp.value.length,e2=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+k+inp.value.slice(e2);G.typed=inp.value;try{inp.focus();inp.setSelectionRange(s+1,s+1)}catch{}return}
+  if(a==='tcheck')return tCheck();
+  if(a==='emic')return eMic();
+  if(a==='eself'){if(G.state==='q')softOk(8);return}
+  if(a==='eretry'){it.heard=null;it.score=0;G.state='q';render();if(ttsReady)speak(it.say);return}}
+
 
 /* ===================== rendering (iOS shell) ===================== */
 const TABS=[
@@ -1637,6 +1814,7 @@ const TABS=[
 ];
 const TITLE={home:'اليوم',games:'الألعاب',talk:'المحادثة',me:'التقدّم',cats:'تعلّم كلمات'};
 const GICON={learn:['i-blue','Aa'],review:['i-teal','↻'],match:['i-orange','⇄'],listen:['i-green','♪'],harmony:['i-red','e|a'],build:['i-indigo','+'],cloze:['i-teal','_'],order:['i-orange','123'],bridges:['i-purple','ع'],role:['i-blue','…'],kahoot:['i-purple',ICON.bolt]};
+Object.assign(GICON,{daily:['i-orange','★'],pairs:['i-red','ı|i'],dikte:['i-blue','✎'],echo:['i-green','◎'],reply:['i-teal','↩'],zaman:['i-purple','⏱'],spell:['i-indigo','abc'],sayi:['i-orange','42'],a2:['i-blue','A2']});
 function render(){
   if(['home','games','talk','me'].includes(S.screen))S.lastTab=S.screen;
   const a=$('#app');
@@ -1673,12 +1851,14 @@ function vHome(){
     <div class="week">${days.map(d=>`<i class="${(P.hist[d]||0)>0?'on':''} ${d===today()?'now':''}" style="height:${Math.max(4,Math.round(((P.hist[d]||0)/mx)*28))}px"></i>`).join('')}</div></div></div>
    <button class="hero" data-act="go" data-g="${hero.a}"><span class="ic">${ICON.cards}</span><span><span class="big">${hero.big}</span><br><span class="sm">${hero.sm}</span></span></button>
    <section><h2 class="gtitle">تابع</h2><div class="group">
+     ${gameCell('daily',P.dailyDone===today()?'<span class="v" style="color:var(--green)">✓ أنجزته</span>':'<span class="badge">+30</span>')}
      ${gameCell('kahoot')}
      ${gameCell('learn',`<span class="v">${VOCAB.filter(v=>!P.srs[v.tr]).length}</span>`)}
      ${gameCell('review',due?`<span class="badge">${due}</span>`:'')}
      ${gameCell('harmony')}
      ${gameCell('role')}
    </div></section>
+   <section><h2 class="gtitle">جديد: ألعاب الإتقان</h2><div class="group">${gameCell('pairs')}${gameCell('dikte')}${gameCell('echo')}</div></section>
    <section><h2 class="gtitle">كلمة اليوم</h2>${wordOfDay()}</section>
   </div>`}
 function wordOfDay(){const pool=BRIDGES.filter(b=>b.kind==='shift');const n=Math.floor(new Date(today()).getTime()/864e5)%pool.length;const b=pool[n];
@@ -1686,7 +1866,8 @@ function wordOfDay(){const pool=BRIDGES.filter(b=>b.kind==='shift');const n=Math
 function vGames(){const due=dueWords().length;
   return `<div class="lt"><h1>الألعاب</h1><p>كل لعبة مأخوذة من أنجح فكرة في تطبيق مشهور</p></div>
   <div class="stack">
-   <section><h2 class="gtitle">تحدٍّ</h2><div class="group">${gameCell('kahoot')}</div><p class="gfoot">عشرة أسئلة بالوقت ضد أربعة منافسين، والأسرع يربح أكثر.</p></section>
+   <section><h2 class="gtitle">تحدٍّ</h2><div class="group">${gameCell('daily',P.dailyDone===today()?'<span class="v" style="color:var(--green)">✓</span>':'<span class="badge">+30</span>')}${gameCell('kahoot')}</div><p class="gfoot">عشرة أسئلة بالوقت ضد أربعة منافسين، والأسرع يربح أكثر.</p></section>
+   <section><h2 class="gtitle">ألعاب الإتقان</h2><div class="group">${gameCell('pairs')}${gameCell('dikte')}${gameCell('echo')}${gameCell('reply')}${gameCell('zaman')}${gameCell('spell')}${gameCell('sayi')}${gameCell('a2')}</div><p class="gfoot">الأذن أولاً ثم اللسان: تميّز الأصوات المتشابهة، تكتب ما تسمع، تردّد بصوتك، وتردّ كما يردّ الأتراك.</p></section>
    <section><h2 class="gtitle">تعلّم وثبّت</h2><div class="group">${gameCell('learn')}${gameCell('review',due?`<span class="badge">${due}</span>`:'')}${gameCell('match')}${gameCell('listen')}</div><p class="gfoot">مستوحاة من Drops وMemrise وAnki وDuolingo وPimsleur.</p></section>
    <section><h2 class="gtitle">أسرار التركية</h2><div class="group">${gameCell('harmony')}${gameCell('build')}${gameCell('cloze')}${gameCell('order')}</div><p class="gfoot">الانسجام الصوتي واللواحق هما قلب التركية. هنا تتدرب عليهما مباشرة.</p></section>
    <section><h2 class="gtitle">لأنك تتكلم العربية</h2><div class="group">${gameCell('bridges')}</div><p class="gfoot">مئات الكلمات التركية عربية الأصل، وبعضها تغيّر معناه.</p></section>
@@ -1788,15 +1969,16 @@ function vLearn(){const v=L.words[L.i];return `<div class="play wrap"><div class
   <div class="fbar"><div class="wrap"><button class="btn" data-act="learnNext">${L.i<L.words.length-1?'التالية':'اختبرني'}</button></div></div></div>`}
 function vPlay(){const it=G.items[G.i];const pct=G.i/G.items.length*100;
   let body='';
-  if(it.kind==='mcq')body=`<p class="qlabel">${it.q}</p>${it.prompt}<div class="opts ${it.two||(it.trOpts&&it.options.length===4)?'two':''}">${it.options.map((o,k)=>`<button class="opt ${it.trOpts?'tr':''} ${G.state!=='q'?(o===it.answer?'right':(G.pick===o?'wrong':'')):''}" data-act="ans" data-k="${k}" ${G.state!=='q'?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+  if(it.kind==='mcq')body=`<p class="qlabel">${it.q}</p>${it.prompt}<div class="opts ${it.one?'one':it.two||(it.trOpts&&it.options.length===4)?'two':''}">${it.options.map((o,k)=>`<button class="opt ${it.trOpts?'tr':''} ${G.state!=='q'?(o===it.answer?'right':(G.pick===o?'wrong':'')):''}" data-act="ans" data-k="${k}" ${G.state!=='q'?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
   if(it.kind==='order'){const chosen=G.sel.map(i=>it.toks[i]);body=`<p class="qlabel">رتّب الجملة<small>${esc(it.s.ar)}</small></p><div class="answer">${chosen.map((t,k)=>`<button class="tile" data-act="unsel" data-k="${k}">${esc(t.t)}</button>`).join('')}</div><div class="tiles">${it.toks.map((t,i)=>`<button class="tile ${G.sel.includes(i)?'used':''}" data-act="sel" data-i="${i}">${esc(t.t)}</button>`).join('')}</div>`}
   if(it.kind==='build'){const chosen=G.sel.map(i=>it.blocks[i]);body=`<p class="qlabel">ركّب كلمة تعني<small style="font-size:24px;color:var(--ink);font-weight:700;margin-top:4px">«${esc(it.b.ar)}»</small></p><div class="answer word">${chosen.length?chosen.map((t,k)=>`<button class="tile" data-act="unsel" data-k="${k}">${esc(t.t)}</button>`).join(''):'<span style="color:var(--muted);font-size:15px;font-family:var(--font)">ابدأ بالجذر (بالأزرق)</span>'}</div><div class="tiles">${it.blocks.map((t,i)=>`<button class="tile ${t.root?'root':''} ${G.sel.includes(i)?'used':''}" data-act="sel" data-i="${i}">${t.root?'':'-'}${esc(t.t)}</button>`).join('')}</div>`}
   if(it.kind==='match'){if(!it.state){it.state={left:shuffle(it.pairs.map(p=>p.tr)),right:shuffle(it.pairs.map(p=>p.ar)),done:[],a:null,b:null}}const m=it.state;
     body=`<p class="qlabel">طابق الأزواج<small>الجولة ${G.i+1} من ${G.items.length}</small></p><div class="match"><div class="col">${m.left.map(t=>`<button class="mi tr ${m.done.includes(t)?'done':''} ${m.a===t?'sel':''}" data-act="ml" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="col">${m.right.map(t=>{const p=it.pairs.find(x=>x.ar===t);return `<button class="mi ${m.done.includes(p.tr)?'done':''} ${m.b===t?'sel':''}" data-act="mr" data-v="${esc(t)}">${esc(t)}</button>`}).join('')}</div></div>`}
+  if(it.kind==='type'||it.kind==='spell'||it.kind==='echo')body=vMastery(it);
   return `<div class="play wrap"><div class="ptop">${closeBtn('quit')}<div class="prog"><i style="width:${pct}%"></i></div><span class="combo">${G.combo>=3?'×'+G.combo:''}</span></div>
    <div class="pbody">${body}</div>${fbar(it)}</div>`}
 function fbar(it){
-  if(G.state==='q'){if(it.kind==='order'||it.kind==='build')return `<div class="fbar"><div class="wrap"><button class="btn" data-act="check" ${G.sel.length?'':'disabled'}>تحقّق</button></div></div>`;return ''}
+  if(G.state==='q'){if(it.kind==='type')return `<div class="fbar"><div class="wrap"><button class="btn" data-act="tcheck">تحقّق</button></div></div>`;if(it.kind==='order'||it.kind==='build'||it.kind==='spell')return `<div class="fbar"><div class="wrap"><button class="btn" data-act="check" ${G.sel.length?'':'disabled'}>تحقّق</button></div></div>`;return ''}
   const ok=G.state==='ok';let detail='';
   if(it.kind==='mcq'){
     /* the Turkish word and its meaning are always shown after answering, right or wrong, so the sound is tied to the written word */
@@ -1807,8 +1989,9 @@ function fbar(it){
     const nt=it.note||(ve&&ve.note);if(nt&&!it.bridge)detail+=`<p class="origin">💡 ${/^من «/.test(nt)?'أصلها '+esc(nt):esc(nt)}</p>`}
   if(it.kind==='order'){detail=`<p class="tr" style="font-size:18px;text-align:left">${esc(it.s.tr)}</p>`;if(!ok)detail+=`<p>تذكّر: الفعل يأتي غالبًا في آخر الجملة التركية.</p>`}
   if(it.kind==='build'){detail=`<p><span class="tr" style="font-size:20px">${esc(it.b.p.join(''))}</span> = ${it.b.p.map((x,i)=>i===0?`<b class="tr">${esc(x)}</b>`:`<span class="tr">-${esc(x)}</span> ${BUILD_NOTES[x]?'('+BUILD_NOTES[x]+')':''}`).join(' + ')}</p>`}
+  if(it.kind==='type'||it.kind==='spell'||it.kind==='echo')detail=mkDetail(it,ok);
   const say=it.say||(it.s&&it.s.tr)||(it.b&&it.b.p.join(''));
-  return `<div class="fbar ${ok?'ok':'bad'}"><div class="wrap"><div class="row"><h3 style="flex:1">${ok?pickOne(['ممتاز!','أحسنت!','صحيح!','Harika!','Süper!']):'ليست هذه'}</h3>${!ok&&S.ai&&!it.why&&!it.bridge?`<button class="why" data-act="aiwhy">لماذا؟</button>`:''}${say&&ttsReady?`<button class="speak" data-act="say" data-t="${esc(say)}">${ICON.spk}</button>`:''}</div>${detail}<div id="aiwhy"></div>${it.word&&W[it.word]&&W[it.word].ai?`<p style="margin:4px 0 8px"><button class="link" data-act="delWord" data-t="${esc(it.word)}">هذه الكلمة أُضيفت آليًا. خاطئة؟ احذفها</button></p>`:''}<button class="btn ${ok?'okb':'badb'}" data-act="next">متابعة</button></div></div>`}
+  return `<div class="fbar ${ok?'ok':'bad'}"><div class="wrap"><div class="row"><h3 style="flex:1">${ok?pickOne(['ممتاز!','أحسنت!','صحيح!','Harika!','Süper!']):'ليست هذه'}</h3>${!ok&&S.ai&&!it.why&&!it.bridge&&!it.noWhy?`<button class="why" data-act="aiwhy">لماذا؟</button>`:''}${say&&ttsReady?`<button class="speak" data-act="say" data-t="${esc(say)}">${ICON.spk}</button>`:''}</div>${detail}<div id="aiwhy"></div>${it.word&&W[it.word]&&W[it.word].ai?`<p style="margin:4px 0 8px"><button class="link" data-act="delWord" data-t="${esc(it.word)}">هذه الكلمة أُضيفت آليًا. خاطئة؟ احذفها</button></p>`:''}<button class="btn ${ok?'okb':'badb'}" data-act="next">متابعة</button></div></div>`}
 const pickOne=a=>a[Math.random()*a.length|0];
 function vEnd(){const acc=Math.round(G.ok/G.items.length*100);const secs=Math.round((Date.now()-G.t0)/1000);
   return `<div class="wrap"><div class="nend"><h2>${acc===100?'جولة كاملة!':acc>=70?'أحسنت':'تدريب جيد'}</h2><p style="margin:0;color:var(--muted)">${esc(GAMES[G.type==='learnquiz'?'learn':G.type].t)}</p>
@@ -2090,8 +2273,8 @@ function answer(correct,word){const it=G.items[G.i];
   if(correct){G.ok++;G.combo++;G.best=Math.max(G.best,G.combo);const pts=10+(G.combo>=5?5:G.combo>=3?2:0);G.xp+=pts;G.state='ok';if(word&&(G.type==='review'||G.type==='learnquiz'))srsGood(word)}
   else{G.combo=0;G.state='bad';if(word&&(G.type==='review'))srsBad(word);G.missed.push(word||(it.s&&it.s.tr)||(it.b&&it.b.p.join(''))||it.answer)}
   render();if(ttsReady){const say=it.say||(it.s&&it.s.tr)||(it.b&&it.b.p.join(''));speakSeq([fbWord(correct),say].filter(Boolean))}}
-function next(){G.i++;G.state='q';G.sel=[];G.pick=null;
-  if(G.i>=G.items.length){if(G.ok===G.items.length)G.xp+=20;gain(G.xp);
+function next(){G.i++;G.state='q';G.sel=[];G.pick=null;G.typed='';
+  if(G.i>=G.items.length){if(G.ok===G.items.length)G.xp+=20;if(G.type==='daily'){if(P.dailyDone!==today())G.xp+=30;P.dailyDone=today()}gain(G.xp);
     if(G.type==='learnquiz'){L.words.forEach(v=>{if(!P.srs[v.tr])P.srs[v.tr]={b:1,d:addDays(today(),1)}})}
     save();S.screen='end';render();window.scrollTo(0,0);return}
   render();window.scrollTo(0,0);autoSay()}
@@ -2114,11 +2297,12 @@ document.addEventListener('click',e=>{
    case 'ans':{if(G.state!=='q')return;const it=G.items[G.i];const o=it.options[+el.dataset.k];G.pick=o;answer(o===it.answer,it.word);break}
    case 'sel':{const i=+el.dataset.i;if(G.state!=='q'||G.sel.includes(i))return;G.sel.push(i);render();break}
    case 'unsel':{if(G.state!=='q')return;G.sel.splice(+el.dataset.k,1);render();break}
-   case 'check':{const it=G.items[G.i];if(it.kind==='order'){const got=G.sel.map(i=>it.toks[i].t).join(' ');answer(got===it.s.tr)}else{const got=G.sel.map(i=>it.blocks[i].t).join('');answer(got===it.b.p.join(''))}break}
+   case 'check':{const it=G.items[G.i];if(it.kind==='spell'){answer(G.sel.map(i=>it.letters[i]).join('')===it.answer);break}if(it.kind==='order'){const got=G.sel.map(i=>it.toks[i].t).join(' ');answer(got===it.s.tr)}else{const got=G.sel.map(i=>it.blocks[i].t).join('');answer(got===it.b.p.join(''))}break}
    case 'ml':case 'mr':{const it=G.items[G.i],m=it.state;const v=el.dataset.v;if(a==='ml'){m.a=v;if(ttsReady)speak(v)}else m.b=v;
      if(m.a&&m.b){const p=it.pairs.find(x=>x.tr===m.a);if(p&&p.ar===m.b){m.done.push(m.a);G.combo++;G.xp+=4}else{G.combo=0;m.miss=1;G.missed.push(m.a);const sel=document.querySelectorAll('.mi.sel');sel.forEach(x=>x.classList.add('bad'));m.a=m.b=null;setTimeout(render,350);return}m.a=m.b=null;
        if(m.done.length===it.pairs.length){if(!m.miss)G.ok++;setTimeout(next,250)}}
      render();break}
+   case 'tkey':case 'tcheck':case 'emic':case 'eself':case 'eretry':mkAct(a,el);break;
    case 'next':next();break;case 'delWord':dropWord(el.dataset.t);toast('حُذفت الكلمة');next();break;case 'xpAudit':xpAudit();break;
    case 'aiwhy':aiWhy();break;
    case 'quit':if(G&&G.xp){gain(Math.round(G.xp/2));save()}S.screen=S.lastTab||'home';G=null;render();break;
@@ -2151,8 +2335,8 @@ document.addEventListener('click',e=>{
    case 'endRole':S.screen='talk';R=null;render();window.scrollTo(0,0);break;
   }
 });
-document.addEventListener('keydown',e=>{if(e.target.id==='cIn'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();sendCurrent()}});
-document.addEventListener('input',e=>{if(e.target.id==='cIn')chatInput()});
+document.addEventListener('keydown',e=>{if(e.target.id==='tIn'&&e.key==='Enter'){e.preventDefault();tCheck();return}if(e.target.id==='cIn'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();sendCurrent()}});
+document.addEventListener('input',e=>{if(e.target.id==='cIn')chatInput();if(e.target.id==='tIn'&&G)G.typed=e.target.value});
 document.addEventListener('focusin',e=>{if(e.target.id==='cIn')setTimeout(()=>{fitVV();chatScroll('bottom')},350)});
 async function translate(m){if(!S.ai){m.ar='الترجمة تحتاج Claude';render();return}try{const r=await S.ai(`Translate this Turkish sentence into natural Arabic. Reply with the translation only: ${m.tr}`,{modelTier:'quick'});m.ar=r.text.trim()}catch{m.ar='تعذّرت الترجمة'}render()}
 
