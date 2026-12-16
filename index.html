@@ -115,6 +115,11 @@ button{font:inherit;color:inherit}
 .prog i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
 .combo{font-family:var(--round);font-weight:700;color:var(--orange);min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
 .pbody{flex:1;display:flex;flex-direction:column;gap:16px;padding-block:10px 190px}
+.dl{display:flex;flex-direction:column;gap:7px;direction:ltr}
+.bb{max-width:86%;align-self:flex-start;background:var(--card);border-radius:16px 16px 16px 5px;padding:8px 12px;box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
+.bb.me{align-self:flex-end;background:var(--tint);color:#fff;border-radius:16px 16px 5px 16px}
+.bb small{font-size:12px;opacity:.75;direction:rtl;text-align:right}.bb .tr{font-size:18px;font-weight:600}.bb .ba{font-size:13px;opacity:.8;direction:rtl;text-align:right}
+.bb.ask{background:none;color:var(--tint);box-shadow:inset 0 0 0 1.5px var(--tint);font-weight:700;min-width:70px;text-align:center}
 .tbox{display:flex;justify-content:center;margin-top:6px}
 .tin{width:100%;max-width:460px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow),inset 0 0 0 1.5px var(--sep);font-family:var(--round);font-size:24px;font-weight:600;padding:14px 16px;color:var(--ink);text-align:center;outline:none}
 .tin:focus{box-shadow:var(--shadow),inset 0 0 0 2px var(--tint)}.tin.num{font-size:30px;letter-spacing:1px}
@@ -415,6 +420,7 @@ body{background:var(--bg)}
 <script>
 /* ===================== data ===================== */
 const CATS={greet:'تحيات وأساسيات',qwords:'أدوات السؤال والربط',cafe:'المقهى والطعام',transport:'المواصلات',market:'السوق والشراء',home:'البيت والسكن',work:'العمل والإعلام',time:'الوقت والأرقام',verbs:'أفعال يومية',people:'الناس والعائلة',city:'المدينة',health:'الصحة والصيدلية',body:'الجسم',clothes:'الملابس',weather:'الطقس والطبيعة',feel:'المشاعر والصفات',phone:'الهاتف والإنترنت',money:'البنك والمال',travel:'السفر والفندق',office:'الدوائر الرسمية',kitchen:'المطبخ',fruit:'الخضار والفواكه',colors:'الألوان والأشكال',hobby:'الرياضة والهوايات',school:'الدراسة والتعلّم'};
+Object.assign(CATS,{press:'الصحافة والأخبار',env:'البيئة والكوارث',legal:'الإقامة والمعاملات',a2u1:'منهج A2 · 1: لنتجوّل ونرَ',a2u2:'منهج A2 · 2: لتكن على علم',a2u3:'منهج A2 · 3: ماذا سيحدث؟',a2u4:'منهج A2 · 4: في قديم الزمان',a2u5:'منهج A2 · 5: تحسّباً لكل شيء',a2u6:'منهج A2 · 6: ماذا تستطيعون أن تفعلوا؟'});
 try{Object.assign(CATS,JSON.parse(localStorage.getItem('oyna.cats')||'{}'))}catch{}
 // tr|ar|category|bridge note (optional)
 const VOCAB_RAW=`merhaba|مرحبا|greet|من «مرحبا» العربية
@@ -1333,6 +1339,250 @@ anaokulu|روضة أطفال|school
 tekrar|تكرار|school|من «تكرار»
 örnek|مثال|school
 anlam|معنى|school
+haber ajansı|وكالة أنباء|press|
+editör|محرّر|press|
+manşet|عنوان رئيسي (في الصفحة الأولى)|press|
+köşe yazısı|عمود رأي|press|
+basın toplantısı|مؤتمر صحفي|press|
+açıklama|تصريح / بيان|press|
+kaynak|مصدر|press|
+iddia|ادّعاء|press|من «ادّعاء»
+yalanlamak|ينفي (خبراً)|press|
+doğrulamak|يتحقّق / يؤكّد|press|
+son dakika|عاجل (خبر)|press|
+canlı yayın|بثّ مباشر|press|
+yayımlamak|ينشر|press|
+sansür|رقابة|press|
+basın özgürlüğü|حرية الصحافة|press|
+milletvekili|نائب برلماني|press|من «ملّة» و«وكيل»
+cumhurbaşkanı|رئيس الجمهورية|press|
+bakan|وزير|press|
+muhalefet|معارضة|press|من «مخالفة»
+ateşkes|وقف إطلاق النار|press|
+müzakere|مفاوضات|press|من «مذاكرة»
+mülteci|لاجئ|press|من «ملتجئ»
+göç|هجرة|press|
+anlaşma|اتفاق|press|
+çevre|البيئة|env|
+iklim değişikliği|تغيّر المناخ|env|«iklim» من «إقليم»
+küresel ısınma|الاحتباس الحراري|env|
+kuraklık|جفاف|env|
+orman yangını|حريق غابات|env|
+kirlilik|تلوّث|env|
+hava kirliliği|تلوّث الهواء|env|
+atık|نفايات|env|
+geri dönüşüm|إعادة التدوير|env|
+karbon salımı|انبعاثات الكربون|env|
+yenilenebilir enerji|طاقة متجدّدة|env|
+güneş enerjisi|طاقة شمسية|env|
+nesli tükenmek|ينقرض|env|«nesil» من «نسل»
+yaban hayatı|الحياة البرية|env|
+buzul|نهر جليدي|env|
+sıcak hava dalgası|موجة حرّ|env|
+afet|كارثة|env|من «آفة»
+tahliye etmek|يُخلي (المكان)|env|«tahliye» من «تخلية»
+su kıtlığı|شحّ المياه|env|
+ekosistem|نظام بيئي|env|
+biyolojik çeşitlilik|التنوّع الحيوي|env|
+balina|حوت|env|
+kaplumbağa|سلحفاة|env|
+arı|نحلة|env|
+oturma izni|إذن الإقامة (في الكلام اليومي)|legal|
+vatandaşlık|الجنسية / المواطَنة|legal|من «وطن»
+kimlik kartı|بطاقة الهوية|legal|
+başvurmak|يتقدّم بطلب|legal|
+randevu almak|يأخذ موعداً|legal|
+onaylamak|يصدّق / يوافق على|legal|
+imzalamak|يوقّع|legal|
+sağlık sigortası|تأمين صحي|legal|
+kira sözleşmesi|عقد إيجار|legal|
+adres kaydı|تسجيل العنوان|legal|
+süresi dolmak|تنتهي مدّته|legal|
+uzatmak|يمدّد|legal|
+yemin etmek|يُقسم اليمين|legal|«yemin» من «يمين»
+çırpmak|يخفق|a2u1|
+kaynatmak|يغلي|a2u1|
+rendelemek|يبشر|a2u1|
+süzmek|يصفّي|a2u1|
+eklemek|يضيف|a2u1|
+malzeme|مكوّنات|a2u1|
+dilim|شريحة|a2u1|
+demet|حزمة|a2u1|
+avuç|حفنة|a2u1|
+sağa dönmek|ينعطف يميناً|a2u1|
+düz gitmek|يمشي مستقيماً|a2u1|
+ana yemek|الطبق الرئيسي|a2u1|
+porsiyon|حصّة / صحن|a2u1|
+ısmarlamak|يعزم / يطلب|a2u1|
+sipariş vermek|يطلب (طعاماً)|a2u1|
+ızgara|مشوي|a2u1|
+içecek|مشروب|a2u1|
+acıkmak|يجوع|a2u1|
+doymak|يشبع|a2u1|
+uzun boylu|طويل القامة|a2u1|
+kısa boylu|قصير القامة|a2u1|
+kıvırcık saçlı|شعره مجعّد|a2u1|
+gözlüklü|يلبس نظارة|a2u1|
+bıyıklı|له شارب|a2u1|
+sakallı|له لحية|a2u1|
+güler yüzlü|بشوش|a2u1|
+neşeli|مرح|a2u1|
+dikkatsiz|غير منتبه|a2u1|
+sağlıklı|صحّي|a2u1|
+işsizlik|بطالة|a2u1|
+kitaplık|رف كتب / مكتبة|a2u1|
+arkadaşlık|صداقة|a2u1|
+geçen yıl|العام الماضي|a2u2|
+icat etmek|يخترع|a2u2|
+buluş|اختراع / اكتشاف|a2u2|
+mucit|مخترع|a2u2|
+ilk kez|لأول مرة|a2u2|
+ziyaret etmek|يزور|a2u2|
+görüşmek|يلتقي / يتباحث|a2u2|
+bu sebeple|لهذا السبب|a2u2|
+bu nedenle|لذلك|a2u2|
+eskiden|في الماضي|a2u2|
+çocukken|حين كان طفلاً|a2u2|
+vardı|كان يوجد|a2u2|
+yoktu|لم يكن يوجد|a2u2|
+özür dilemek|يعتذر|a2u2|
+üzülmek|يحزن|a2u2|
+harika|رائع|a2u2|
+kiminle|مع مَن|a2u2|
+benimle|معي|a2u2|
+seninle|معك|a2u2|
+onunla|معه / معها|a2u2|
+bizimle|معنا|a2u2|
+gelin|عروس|a2u2|
+damat|عريس|a2u2|
+hediye|هدية|a2u2|
+kargo|شحن الطرود|a2u2|
+dikkat|انتباه|a2u2|
+haftaya|الأسبوع القادم|a2u3|
+seneye|السنة القادمة|a2u3|
+yakında|قريباً|a2u3|
+plan|خطة|a2u3|
+mezuniyet|تخرّج|a2u3|
+yüksek lisans|ماجستير|a2u3|
+staj|تدريب عملي|a2u3|
+haber vermek|يُخبِر|a2u3|
+karar vermek|يقرّر|a2u3|
+ehliyet|رخصة القيادة|a2u3|
+vaat|وعد|a2u3|
+olacak|سيكون|a2u3|
+hazır|جاهز|a2u3|
+yoğun|مشغول / مزدحم|a2u3|
+aydınlık|مضيء|a2u3|
+karar|قرار|a2u3|
+bir arada|مجتمعون|a2u3|
+farklı|مختلف|a2u3|
+büyüyünce|حين يكبر|a2u3|
+benim gibi|مثلي|a2u3|
+senin kadar|بقدرك|a2u3|
+bunun gibi|مثل هذا|a2u3|
+hafif|خفيف|a2u3|
+kalın|سميك|a2u3|
+ıslanmak|يتبلّل|a2u3|
+kuş tüyü|ريش|a2u3|
+rüya|حلم|a2u3|
+sert|قاسٍ / شديد|a2u3|
+kapıcı|بوّاب|a2u4|
+istifa etmek|يستقيل|a2u4|
+iptal etmek|يُلغي|a2u4|
+padişah|سلطان|a2u4|
+masal|حكاية خرافية|a2u4|
+efsane|أسطورة|a2u4|
+fıkra|نكتة / نادرة|a2u4|
+bir varmış bir yokmuş|كان يا ما كان|a2u4|
+evvel zaman içinde|في قديم الزمان|a2u4|
+yaramaz|شقي|a2u4|
+anlatmak|يحكي|a2u4|
+mimar|مهندس معماري|a2u4|
+devirmek|يُسقط|a2u4|
+masmavi|أزرق تماماً|a2u4|
+bembeyaz|أبيض تماماً|a2u4|
+kıpkırmızı|أحمر تماماً|a2u4|
+yemyeşil|أخضر تماماً|a2u4|
+sapsarı|أصفر تماماً|a2u4|
+kapkara|أسود تماماً|a2u4|
+tertemiz|نظيف تماماً|a2u4|
+yepyeni|جديد تماماً|a2u4|
+bomboş|فارغ تماماً|a2u4|
+dopdolu|ممتلئ تماماً|a2u4|
+sımsıcak|دافئ جداً|a2u4|
+küçücük|صغير جداً|a2u4|
+minicik|صغير جداً|a2u4|
+azıcık|قليل جداً|a2u4|
+adamcağız|الرجل المسكين|a2u4|
+yavaşça|ببطء|a2u4|
+diye|قائلاً / كي|a2u4|
+hem … hem|كلاهما|a2u4|
+ne … ne|لا … ولا|a2u4|
+ya … ya|إما … أو|a2u4|
+kazan|قِدر كبيرة|a2u4|
+doğurmak|تلد|a2u4|
+şaşırmak|يتعجّب|a2u4|
+mesaj atmak|يرسل رسالة|a2u4|
+genellikle|عادةً|a2u5|
+sık sık|كثيراً|a2u5|
+alışkanlık|عادة|a2u5|
+resim yapmak|يرسم|a2u5|
+kaynamak|يغلي|a2u5|
+batmak|تغرب / يغرق|a2u5|
+uğramak|يمرّ على|a2u5|
+rica etmek|يرجو|a2u5|
+zahmet|إزعاج / عناء|a2u5|
+affedersiniz|المعذرة|a2u5|
+acaba|يا ترى|a2u5|
+acele|عجلة|a2u5|
+uyandırmak|يوقظ|a2u5|
+doldurmak|يملأ|a2u5|
+kısmak|يخفّض|a2u5|
+bırakmak|يوصل / يترك|a2u5|
+istek|طلب|a2u5|
+başkent|عاصمة|a2u5|
+zararlı|مضرّ|a2u5|
+geçerli|سارٍ / صالح|a2u5|
+kural|قاعدة|a2u5|
+en az|على الأقل|a2u5|
+olabilir|ممكن|a2u5|
+galiba|على ما يبدو|a2u5|
+herhalde|على الأرجح|a2u5|
+trafikte kalmak|يعلق في الزحام|a2u5|
+telefon çekmek|تلتقط الشبكة|a2u5|
+meşhur|مشهور|a2u5|
+varmak|يصل|a2u5|
+yapabilmek|يستطيع أن يفعل|a2u6|
+beceri|مهارة|a2u6|
+yetenek|موهبة|a2u6|
+iş ilanı|إعلان وظيفة|a2u6|
+aday|مرشّح|a2u6|
+iş görüşmesi|مقابلة عمل|a2u6|
+deneyim|خبرة|a2u6|
+montaj|مونتاج|a2u6|
+kaldırmak|يرفع|a2u6|
+tek başına|وحده|a2u6|
+gerekirse|إن لزم الأمر|a2u6|
+itibaren|ابتداءً من|a2u6|
+bahsetmek|يتحدث عن|a2u6|
+olasılık|احتمال|a2u6|
+tavsiye|نصيحة|a2u6|
+öneri|اقتراح|a2u6|
+yasak|ممنوع|a2u6|
+kontrol etmek|يتحقّق|a2u6|
+Kapalıçarşı|البازار المسقوف|a2u6|
+iskele|مرسى العبّارات|a2u6|
+şehir dışı|خارج المدينة|a2u6|
+sürmek|يدوم / يستغرق|a2u6|
+giyinmek|يلبس ثيابه|a2u6|
+ayaküstü|على عجل (واقفاً)|a2u6|
+balık ekmek|سندويش السمك|a2u6|
+kuyruk|طابور|a2u6|
+-madan önce|قبل أن|a2u6|
+duş almak|يستحم|a2u6|
+fırçalamak|يفرّش (الأسنان)|a2u6|
+durmadan|دون توقف|a2u6|
+ışık|ضوء|a2u6|
 `;
 const VOCAB=VOCAB_RAW.trim().split('\n').map(l=>{const [tr,ar,cat,note]=l.split('|');return {tr,ar,cat,note:note||''}});
 function extraWords(){try{return JSON.parse(localStorage.getItem('oyna.extra')||'[]')}catch{return []}}
@@ -1745,7 +1995,33 @@ function mkSpell(n){let pool=poolWords().filter(v=>oneWord(v)&&lower(v.tr).lengt
     return {kind:'spell',v,word:v.tr,say:v.tr,answer:w,autoSay:1,noWhy:1,letters:shuffle([...ls,...dec])}})}
 function mkA2(n){return pick(A2Q,n).map(q=>{const tr=!hasAr(q[3])&&q[4].every(x=>!hasAr(x));const opts=[q[3],...q[4]];
   return mcq(`<div class="prompt" style="flex-direction:column;align-items:stretch;gap:6px"><small style="color:var(--muted)">الوحدة ${q[0]} · ${esc(q[1])}</small><div style="font-size:19px;font-weight:600" dir="auto">${esc(q[2])}</div></div>`,opts,q[3],{q:'منهج A2',trOpts:tr?1:0,one:opts.some(o=>o.length>13)?1:0,say:tr?q[3]:''})})}
+const DLGA=[{"t":"في المقهى","tt":"Kafede","em":"☕","r":{"m":["Müşteri","الزبون"],"f":["Garson","النادلة"]},"L":[["f","Hoş geldiniz! Buyurun, ne alırsınız?","أهلاً بك! تفضّل، ماذا تطلب؟"],["m","Merhaba. Bir çay, lütfen.","مرحباً. شاي واحد من فضلك."],["f","Açık mı olsun, demli mi?","تريده خفيفاً أم ثقيلاً؟"],["m","Demli olsun. Şekersiz, lütfen.","ليكن ثقيلاً. بلا سكر من فضلك."],["f","Yanında bir şey ister misiniz? Simit ve poğaça var.","هل تريد شيئاً معه؟ عندنا سميت وبوغاتشا."],["m","Bir peynirli poğaça alayım.","سآخذ بوغاتشا بالجبن."],["f","Tabii. Başka bir şey?","طبعاً. شيء آخر؟"],["m","Hayır, teşekkürler. Hesap ne kadar?","لا، شكراً. كم الحساب؟"],["f","Çay yirmi lira, poğaça otuz lira. Toplam elli lira.","الشاي عشرون ليرة والبوغاتشا ثلاثون. المجموع خمسون ليرة."],["m","Kartla ödeyebilir miyim?","هل يمكنني الدفع بالبطاقة؟"],["f","Tabii, buyurun. Afiyet olsun!","طبعاً، تفضّل. بالعافية!"]]},{"t":"عند البقّال","tt":"Bakkalda","em":"🛒","r":{"m":["Bakkal","البقّال"],"f":["Müşteri","الزبونة"]},"L":[["f","Kolay gelsin!","يعطيك العافية!"],["m","Sağ olun, hoş geldiniz. Buyurun.","شكراً، أهلاً بك. تفضّلي."],["f","Ekmek var mı?","هل يوجد خبز؟"],["m","Var. Kaç tane istiyorsunuz?","يوجد. كم رغيفاً تريدين؟"],["f","İki ekmek, bir de süt, lütfen.","رغيفان، وحليب أيضاً من فضلك."],["m","Süt tam yağlı mı, yarım yağlı mı?","الحليب كامل الدسم أم نصف دسم؟"],["f","Yarım yağlı. On tane de yumurta alayım.","نصف دسم. وسآخذ عشر بيضات أيضاً."],["m","Başka bir şey?","شيء آخر؟"],["f","Bu kadar. Bir poşet de lütfen.","هذا كل شيء. وكيس من فضلك."],["m","Hepsi yüz altmış beş lira.","الكل مئة وخمس وستون ليرة."],["f","Buyurun. İyi günler.","تفضّل. يوماً سعيداً."],["m","Güle güle, yine bekleriz.","مع السلامة، ننتظرك مرة أخرى."]]},{"t":"الجارة الجديدة","tt":"Yeni komşu","em":"🏠","r":{"m":["Kamal","كمال"],"f":["Ayşe Hanım","السيدة عائشة"]},"L":[["f","Merhaba! Yeni mi taşındınız?","مرحباً! هل انتقلتم حديثاً؟"],["m","Merhaba. Evet, geçen hafta taşındık. Ben Kamal.","مرحباً. نعم، انتقلنا الأسبوع الماضي. أنا كمال."],["f","Memnun oldum, ben Ayşe. Karşı dairede oturuyorum.","تشرّفت، أنا عائشة. أسكن في الشقة المقابلة."],["m","Ben de memnun oldum, Ayşe Hanım.","وأنا تشرّفت أيضاً يا سيدة عائشة."],["f","Nerelisiniz?","من أين أنت؟"],["m","Yemenliyim. Gazeteciyim, İstanbul'da çalışıyorum.","أنا يمني. أنا صحفي، أعمل في إسطنبول."],["f","Ne güzel! Türkçeniz de iyi.","رائع! وتركيتك جيدة أيضاً."],["m","Teşekkür ederim, yeni öğreniyorum.","شكراً لك، أتعلّمها حديثاً."],["f","Bir şeye ihtiyacınız olursa kapımı çalın.","إن احتجت شيئاً فاطرق بابي."],["m","Çok naziksiniz. Çöpler ne zaman toplanıyor?","أنتِ لطيفة جداً. متى تُجمع القمامة؟"],["f","Her akşam. Saat dokuzdan sonra kapının önüne koyabilirsiniz.","كل مساء. يمكنك وضعها أمام الباب بعد الساعة التاسعة."],["m","Teşekkürler. Bir gün çaya buyurun.","شكراً. تفضّلي عندنا يوماً لشرب الشاي."],["f","Mutlaka! Hayırlı olsun.","بالتأكيد! مبارك عليكم البيت."]]},{"t":"السؤال عن الطريق","tt":"Yol sormak","em":"🧭","r":{"m":["Yoldan geçen","المارّ"],"f":["Soran","السائلة"]},"L":[["f","Affedersiniz, bir şey sorabilir miyim?","عفواً، هل يمكنني أن أسأل عن شيء؟"],["m","Tabii, buyurun.","طبعاً، تفضّلي."],["f","Sultanahmet Camii'ne nasıl gidebilirim?","كيف أصل إلى جامع السلطان أحمد؟"],["m","Tramvayla gidebilirsiniz. Durak şurada, sağda.","يمكنك الذهاب بالترام. المحطة هناك، على اليمين."],["f","Yürüyerek uzak mı?","هل هو بعيد مشياً؟"],["m","Değil, on beş dakika kadar. Düz gidin, ikinci sokaktan sola dönün.","لا، نحو ربع ساعة. امشي مستقيماً، ثم انعطفي يساراً من الشارع الثاني."],["f","İkinci sokaktan sola. Sonra?","من الشارع الثاني يساراً. ثم؟"],["m","Sonra parkı geçin. Cami tam karşınızda.","ثم اعبري الحديقة. الجامع أمامك مباشرة."],["f","Çok teşekkür ederim.","شكراً جزيلاً."],["m","Rica ederim. İyi geziler!","عفواً. جولة ممتعة!"]]},{"t":"في التاكسي","tt":"Takside","em":"🚕","r":{"m":["Taksici","السائق"],"f":["Yolcu","الراكبة"]},"L":[["m","İyi akşamlar. Nereye gidiyoruz?","مساء الخير. إلى أين نذهب؟"],["f","İyi akşamlar. Taksim'e, lütfen.","مساء الخير. إلى تقسيم من فضلك."],["m","Tamam. Trafik biraz yoğun, yirmi dakika sürer.","حسناً. الزحمة شديدة قليلاً، الطريق يستغرق عشرين دقيقة."],["f","Taksimetreyi açar mısınız, lütfen?","هل تشغّل العدّاد من فضلك؟"],["m","Tabii, açtım.","طبعاً، شغّلته."],["f","Klimayı biraz kısabilir misiniz?","هل يمكنك أن تخفّف المكيّف قليلاً؟"],["m","Tabii, şimdi daha iyi mi?","طبعاً، هل هو أفضل الآن؟"],["f","Evet, teşekkürler. Şurada durabilir misiniz? Metro istasyonunun önünde.","نعم، شكراً. هل يمكنك التوقف هناك؟ أمام محطة المترو."],["m","Tamam. İki yüz seksen lira.","حسناً. مئتان وثمانون ليرة."],["f","Buyurun, üstü kalsın.","تفضّل، احتفظ بالباقي."],["m","Teşekkürler, iyi akşamlar!","شكراً، طابت ليلتك!"]]},{"t":"في سوق الخضار","tt":"Pazarda","em":"🍅","r":{"m":["Pazarcı","البائع"],"f":["Müşteri","الزبونة"]},"L":[["m","Gel abla, gel! Domatesler taze!","تعالي يا أختي، تعالي! الطماطم طازجة!"],["f","Domatesin kilosu kaç lira?","بكم كيلو الطماطم؟"],["m","Kırk lira, abla.","أربعون ليرة يا أختي."],["f","Biraz pahalı. Otuz beş olur mu?","غالية قليلاً. هل يصير خمسة وثلاثين؟"],["m","Senin için olur. Kaç kilo vereyim?","لأجلك يصير. كم كيلو أعطيك؟"],["f","İki kilo ver. Bir de salatalık istiyorum.","أعطني كيلوين. وأريد خياراً أيضاً."],["m","Salatalık yirmi beş lira. Bir kilo mu?","الخيار بخمس وعشرين ليرة. كيلو واحد؟"],["f","Evet, bir kilo. Seçebilir miyim?","نعم، كيلو. هل يمكنني أن أختار بنفسي؟"],["m","Tabii, seç abla.","طبعاً، اختاري يا أختي."],["f","Hepsi ne kadar?","كم الكل؟"],["m","Domates yetmiş, salatalık yirmi beş. Doksan beş lira.","الطماطم سبعون والخيار خمسة وعشرون. خمس وتسعون ليرة."],["f","Buyurun. Kolay gelsin!","تفضّل. يعطيك العافية!"],["m","Sağ ol abla, bereket versin!","شكراً يا أختي، بارك الله لك!"]]},{"t":"في المطعم","tt":"Lokantada","em":"🍲","r":{"m":["Garson","النادل"],"f":["Müşteri","الزبونة"]},"L":[["m","Hoş geldiniz. Kaç kişisiniz?","أهلاً بكم. كم شخصاً أنتم؟"],["f","İki kişiyiz. Cam kenarında masa var mı?","نحن شخصان. هل توجد طاولة بجانب النافذة؟"],["m","Var, buyurun. İşte menü.","توجد، تفضّلوا. هذه قائمة الطعام."],["f","Bugünün çorbası ne?","ما شوربة اليوم؟"],["m","Mercimek çorbası. Ana yemek olarak tavuk şiş ve kuru fasulye var.","شوربة عدس. وللطبق الرئيسي يوجد شيش دجاج وفاصوليا بيضاء."],["f","Tavuk şiş acılı mı?","هل شيش الدجاج حارّ؟"],["m","Hayır, acısız. İsterseniz acı sos getiririm.","لا، غير حارّ. إن شئتِ أحضرت صلصة حارّة."],["f","Tamam. İki mercimek çorbası ve bir tavuk şiş, lütfen.","حسناً. شوربتا عدس وشيش دجاج واحد من فضلك."],["m","İçecek olarak ne alırsınız?","ماذا تشربون؟"],["f","Bir ayran ve bir su.","عيران وماء."],["m","Hemen getiriyorum.","أحضرها حالاً."],["f","Affedersiniz, hesabı alabilir miyiz?","عفواً، هل يمكننا أخذ الحساب؟"],["m","Tabii. Kartla mı ödeyeceksiniz, nakit mi?","طبعاً. ستدفعين بالبطاقة أم نقداً؟"],["f","Nakit. Elinize sağlık, çok lezzetliydi.","نقداً. سلمت أيديكم، كان لذيذاً جداً."]]},{"t":"إسطنبول كارت والعبّارة","tt":"İstanbulkart ve vapur","em":"⛴️","r":{"m":["Yolcu","الراكب"],"f":["Büfeci","صاحبة الكشك"]},"L":[["m","Merhaba, bir İstanbulkart istiyorum.","مرحباً، أريد بطاقة إسطنبول كارت."],["f","Tabii. İçine ne kadar yükleyelim?","طبعاً. كم نشحن فيها؟"],["m","İki yüz lira yükleyin, lütfen.","اشحني مئتي ليرة من فضلك."],["f","Tamam, kartınız hazır.","حسناً، بطاقتك جاهزة."],["m","Kadıköy'e gitmek istiyorum. Nasıl gidebilirim?","أريد الذهاب إلى قاضي كوي. كيف أذهب؟"],["f","Vapurla gidebilirsiniz. İskele hemen yakında.","يمكنك الذهاب بالعبّارة. المرسى قريب جداً."],["m","Vapur sık kalkıyor mu?","هل تنطلق العبّارة كثيراً؟"],["f","Evet, yaklaşık yirmi dakikada bir. Kartınızı turnikeye okutun.","نعم، تقريباً كل عشرين دقيقة. مرّر بطاقتك على البوابة."],["m","Aktarma yaparsam daha az mı öderim?","إن انتقلت إلى وسيلة أخرى فهل أدفع أقل؟"],["f","Evet, aktarmada daha az ödersiniz.","نعم، تدفع أقل عند الانتقال."],["m","Teşekkürler, iyi günler.","شكراً، يوماً سعيداً."],["f","İyi yolculuklar!","رحلة سعيدة!"]]},{"t":"في الصيدلية","tt":"Eczanede","em":"💊","r":{"m":["Eczacı","الصيدلي"],"f":["Müşteri","الزبونة"]},"L":[["f","Merhaba, bu reçetedeki ilaçları istiyorum.","مرحباً، أريد الأدوية التي في هذه الوصفة."],["m","Tabii. Kimliğinizi verir misiniz?","طبعاً. هل تعطينني هويتك؟"],["f","Buyurun, ikamet kartım.","تفضّل، بطاقة إقامتي."],["m","Bu ilaç sabah ve akşam, tok karnına.","هذا الدواء صباحاً ومساءً، بعد الأكل."],["f","Peki bu şurup?","وهذا الشراب؟"],["m","Şurup günde üç kez, birer kaşık.","الشراب ثلاث مرات يومياً، ملعقة كل مرة."],["f","Yan etkisi var mı?","هل له آثار جانبية؟"],["m","Biraz uyku yapabilir. Araba kullanmayın.","قد يسبب بعض النعاس. لا تقودي السيارة."],["f","Anladım. Ne kadar tutuyor?","فهمت. كم المبلغ؟"],["m","Katkı payı kırk lira.","حصة المساهمة أربعون ليرة."],["f","Teşekkür ederim, iyi günler.","شكراً لك، يوماً سعيداً."],["m","Geçmiş olsun.","سلامتك."]]},{"t":"عند الطبيبة","tt":"Doktorda","em":"🩺","r":{"m":["Hasta","المريض"],"f":["Doktor","الطبيبة"]},"L":[["f","Geçmiş olsun. Şikâyetiniz ne?","سلامتك. ممّ تشكو؟"],["m","Üç gündür boğazım ağrıyor ve ateşim var.","منذ ثلاثة أيام يؤلمني حلقي وعندي حرارة."],["f","Öksürüğünüz var mı?","هل عندك سعال؟"],["m","Evet, özellikle geceleri öksürüyorum.","نعم، أسعل خصوصاً في الليل."],["f","Ağzınızı açın, lütfen. Boğazınız kızarmış.","افتح فمك من فضلك. حلقك محمرّ."],["m","Ciddi bir şey mi?","هل هو شيء خطير؟"],["f","Hayır, ciddi değil. Size ilaç yazıyorum.","لا، ليس خطيراً. سأكتب لك دواءً."],["m","Günde kaç kez içeyim?","كم مرة في اليوم أتناوله؟"],["f","Günde üç kez, yemekten sonra. Bol su için ve dinlenin.","ثلاث مرات يومياً بعد الأكل. اشرب ماءً كثيراً واسترح."],["m","Rapor alabilir miyim? Yarın işe gidemem.","هل يمكنني أخذ إجازة مرضية؟ لا أستطيع الذهاب إلى العمل غداً."],["f","Tamam, iki gün rapor veriyorum.","حسناً، أعطيك إجازة مرضية ليومين."],["m","Çok teşekkür ederim.","شكراً جزيلاً."]]},{"t":"عند الحلّاق","tt":"Kuaförde","em":"💈","r":{"m":["Müşteri","الزبون"],"f":["Kuaför","الحلّاقة"]},"L":[["f","Hoş geldiniz, buyurun oturun. Nasıl keselim?","أهلاً، تفضّل اجلس. كيف نقصّ؟"],["m","Yanlardan kısa olsun, üstten biraz alın.","قصير من الجانبين، وخذي قليلاً من الأعلى."],["f","Makineyle mi, makasla mı?","بالماكينة أم بالمقص؟"],["m","Yanlar makineyle, üstü makasla.","الجانبان بالماكينة، والأعلى بالمقص."],["f","Sakalı da düzeltelim mi?","هل نرتّب اللحية أيضاً؟"],["m","Evet, biraz kısaltın, lütfen.","نعم، قصّريها قليلاً من فضلك."],["f","Saçınızı yıkayalım mı?","هل نغسل شعرك؟"],["m","Evet, lütfen.","نعم، من فضلك."],["f","Nasıl, beğendiniz mi?","كيف، هل أعجبك؟"],["m","Çok güzel olmuş, ellerinize sağlık.","صار جميلاً جداً، سلمت يداك."],["f","Sıhhatler olsun!","نعيماً!"],["m","Ne kadar?","كم الحساب؟"],["f","Saç ve sakal, dört yüz lira.","الشعر واللحية، أربعمئة ليرة."]]},{"t":"أول يوم في العمل","tt":"İş yerinde ilk gün","em":"💼","r":{"m":["Kamal","كمال"],"f":["Zeynep","زينب"]},"L":[["f","Günaydın! Yeni editör sen misin?","صباح الخير! هل أنت المحرر الجديد؟"],["m","Günaydın. Evet, bugün başladım. Adım Kamal.","صباح الخير. نعم، بدأت اليوم. اسمي كمال."],["f","Hoş geldin! Ben Zeynep, dış haberler masasındayım.","أهلاً بك! أنا زينب، أعمل في قسم الأخبار الخارجية."],["m","Memnun oldum. Ben de Orta Doğu haberlerini takip edeceğim.","تشرّفت. وأنا سأتابع أخبار الشرق الأوسط."],["f","Harika. Sabah toplantısı saat onda, toplantı odasında.","رائع. اجتماع الصباح الساعة العاشرة في غرفة الاجتماعات."],["m","Teşekkürler. Mutfak nerede? Bir kahve içmek istiyorum.","شكراً. أين المطبخ؟ أريد أن أشرب قهوة."],["f","Koridorun sonunda, solda. Gel, birlikte gidelim.","في نهاية الممر على اليسار. تعال نذهب معاً."],["m","Öğle yemeğini nerede yiyorsunuz?","أين تأكلون الغداء؟"],["f","Genelde aşağıdaki lokantada. Öğlen sana da haber veririm.","عادةً في المطعم في الأسفل. سأخبرك ظهراً أيضاً."],["m","Çok sevindim, teşekkür ederim.","سعدت جداً، شكراً لك."],["f","Ne demek! Kolay gelsin.","لا شكر على واجب! يعطيك العافية."]]},{"t":"في مكتب البريد","tt":"PTT'de","em":"📦","r":{"m":["Müşteri","الزبون"],"f":["Görevli","الموظفة"]},"L":[["m","Merhaba, bu paketi Ankara'ya göndermek istiyorum.","مرحباً، أريد إرسال هذا الطرد إلى أنقرة."],["f","Paketin içinde ne var?","ماذا يوجد في الطرد؟"],["m","Kitap var.","فيه كتب."],["f","Tartıya koyun, lütfen. İki kilo. Normal mi olsun, hızlı mı?","ضعه على الميزان من فضلك. كيلوان. تريده عادياً أم سريعاً؟"],["m","Hangisi daha ucuz?","أيهما أرخص؟"],["f","Normal daha ucuz ama üç gün sürer. Hızlı ertesi gün varır.","العادي أرخص لكنه يستغرق ثلاثة أيام. والسريع يصل في اليوم التالي."],["m","Normal olsun.","ليكن عادياً."],["f","Alıcının adını, adresini ve telefonunu bu forma yazın.","اكتب اسم المستلم وعنوانه وهاتفه في هذه الاستمارة."],["m","Yazdım. Takip numarası verecek misiniz?","كتبت. هل ستعطونني رقم تتبّع؟"],["f","Evet, fişin üstünde. Paketinizi internetten takip edebilirsiniz.","نعم، على الإيصال. يمكنك تتبّع طردك عبر الإنترنت."],["m","Teşekkür ederim.","شكراً لك."],["f","İyi günler.","يوماً سعيداً."]]},{"t":"خط هاتف جديد","tt":"Yeni telefon hattı","em":"📱","r":{"m":["Satış danışmanı","موظف المبيعات"],"f":["Müşteri","الزبونة"]},"L":[["f","Merhaba, yeni bir hat almak istiyorum.","مرحباً، أريد شراء خط جديد."],["m","Faturalı mı olsun, faturasız mı?","تريدينه بفاتورة شهرية أم مسبق الدفع؟"],["f","Faturasız olsun.","ليكن مسبق الدفع."],["m","Pasaportunuzu ya da ikamet kartınızı alabilir miyim?","هل يمكنني أخذ جوازك أو بطاقة إقامتك؟"],["f","Buyurun. Telefonumu da kaydettirmem gerekiyor mu?","تفضّل. هل يجب أن أسجّل هاتفي أيضاً؟"],["m","Telefonu yurt dışından getirdiyseniz, evet.","إن كنتِ أحضرت الهاتف من الخارج، فنعم."],["f","Hayır, telefonu burada aldım.","لا، اشتريت الهاتف هنا."],["m","O zaman sorun yok. Hangi paketi istersiniz? Aylık yirmi gigabayt internet var.","إذن لا مشكلة. أي باقة تريدين؟ توجد باقة عشرين غيغابايت إنترنت شهرياً."],["f","Yurt dışı aramalar dahil mi?","هل المكالمات الدولية مشمولة؟"],["m","Hayır, onun için ek paket alabilirsiniz.","لا، يمكنك شراء باقة إضافية لذلك."],["f","Tamam, bu paketi alıyorum.","حسناً، آخذ هذه الباقة."],["m","Hattınız iki saat içinde açılır.","سيعمل خطّك خلال ساعتين."]]},{"t":"في البنك","tt":"Bankada","em":"🏦","r":{"m":["Müşteri","الزبون"],"f":["Banka görevlisi","موظفة البنك"]},"L":[["f","Hoş geldiniz. Size nasıl yardımcı olabilirim?","أهلاً بك. كيف يمكنني مساعدتك؟"],["m","Hesap açmak istiyorum.","أريد فتح حساب."],["f","Tabii. Pasaportunuz ve ikamet kartınız yanınızda mı?","طبعاً. هل جوازك وبطاقة إقامتك معك؟"],["m","Evet, buyurun. Vergi numaram da var.","نعم، تفضّلي. ومعي رقمي الضريبي أيضاً."],["f","Adres belgeniz var mı?","هل عندك وثيقة عنوان؟"],["m","E-Devlet'ten aldım, telefonumda.","أخذتها من إي-دولات، وهي في هاتفي."],["f","Çok iyi. Türk lirası hesabı mı istiyorsunuz?","ممتاز. هل تريد حساباً بالليرة التركية؟"],["m","Evet. Bir de banka kartı istiyorum.","نعم. وأريد بطاقة مصرفية أيضاً."],["f","Kartınız bir hafta içinde adresinize gelecek.","ستصل بطاقتك إلى عنوانك خلال أسبوع."],["m","Mobil bankacılığı nasıl kullanırım?","كيف أستعمل تطبيق البنك على الهاتف؟"],["f","Uygulamayı indirin. Size SMS ile şifre göndereceğiz.","نزّل التطبيق. وسنرسل لك كلمة السر برسالة نصية."],["m","Teşekkür ederim, çok yardımcı oldunuz.","شكراً لك، ساعدتِني كثيراً."]]},{"t":"اتصال بالسبّاك","tt":"Tesisatçıyı aramak","em":"🔧","r":{"m":["Tesisatçı","السبّاك"],"f":["Ev sahibi","صاحبة البيت"]},"L":[["m","Alo, buyurun?","ألو، تفضّلي؟"],["f","Merhaba. Mutfakta musluk su kaçırıyor. Bugün gelebilir misiniz?","مرحباً. الصنبور في المطبخ يسرّب الماء. هل يمكنك المجيء اليوم؟"],["m","Bugün çok işim var. Yarın sabah olur mu?","عندي عمل كثير اليوم. هل يناسبك غداً صباحاً؟"],["f","Su çok akıyor, acil. Akşam gelebilir misiniz?","الماء يسيل كثيراً، الأمر عاجل. هل تستطيع المجيء مساءً؟"],["m","Tamam, saat altı gibi gelirim. Adresiniz ne?","حسناً، آتي نحو الساعة السادسة. ما عنوانك؟"],["f","Fatih, Akşemsettin Caddesi, numara on iki, daire beş.","الفاتح، شارع آق شمس الدين، رقم اثني عشر، شقة خمسة."],["m","Bu arada ana vanayı kapatın, su dursun.","في هذه الأثناء أغلقي المحبس الرئيسي ليتوقف الماء."],["f","Vana nerede olur?","أين يكون المحبس عادةً؟"],["m","Genelde su sayacının yanında olur.","عادةً بجانب عدّاد الماء."],["f","Buldum, kapattım. Ücret ne kadar olur?","وجدته وأغلقته. كم تكون الأجرة؟"],["m","Önce bir bakayım, sonra söylerim.","دعيني أنظر أولاً، ثم أخبرك."],["f","Tamam, akşam görüşürüz.","حسناً، نلتقي مساءً."]]},{"t":"استئجار شقة","tt":"Ev kiralamak","em":"🔑","r":{"m":["Emlakçı","السمسار"],"f":["Ev arayan","الباحثة عن بيت"]},"L":[["f","Merhaba, ilandaki daire için geldim.","مرحباً، جئت من أجل الشقة التي في الإعلان."],["m","Hoş geldiniz. Daire iki artı bir, üçüncü katta.","أهلاً بك. الشقة غرفتان وصالة، في الطابق الثالث."],["f","Kirası ne kadar?","كم إيجارها؟"],["m","Aylık yirmi beş bin lira. Aidat ayrı.","خمسة وعشرون ألف ليرة شهرياً. ورسوم المبنى منفصلة."],["f","Aidat ne kadar?","كم رسوم المبنى؟"],["m","Bin beş yüz lira.","ألف وخمسمئة ليرة."],["f","Depozito istiyor musunuz?","هل تطلبون تأميناً؟"],["m","Evet, iki kira depozito, bir kira da komisyon.","نعم، إيجاران تأمين، وإيجار واحد عمولة."],["f","Eşyalı mı?","هل هي مفروشة؟"],["m","Hayır, eşyasız. Ama mutfak ve kombi yeni.","لا، غير مفروشة. لكن المطبخ وسخّان التدفئة جديدان."],["f","Evi görebilir miyim?","هل يمكنني رؤية البيت؟"],["m","Tabii, şimdi gidelim. Metroya beş dakika yürüme mesafesinde.","طبعاً، لنذهب الآن. تبعد عن المترو خمس دقائق مشياً."],["f","Sözleşme kaç yıllık?","العقد لكم سنة؟"],["m","Bir yıllık. Sonra yenileyebiliriz.","لسنة واحدة. ثم يمكننا تجديده."]]},{"t":"في دائرة الهجرة","tt":"Göç İdaresinde","em":"🛂","r":{"m":["Memur","الموظف"],"f":["Başvuru sahibi","صاحبة الطلب"]},"L":[["m","Sıradaki! Buyurun, randevunuz var mı?","التالي! تفضّلي، هل عندك موعد؟"],["f","Evet, saat onda randevum var. İkamet uzatma için geldim.","نعم، موعدي الساعة العاشرة. جئت لتمديد الإقامة."],["m","Başvuru formunuzu ve pasaportunuzu verin.","أعطيني استمارة الطلب وجواز سفرك."],["f","Buyurun. Fotoğraflar da burada.","تفضّل. والصور هنا أيضاً."],["m","Sağlık sigortanız var mı?","هل عندك تأمين صحي؟"],["f","Evet, poliçem bu.","نعم، هذه بوليصتي."],["m","Kira sözleşmesinin aslı yanınızda mı?","هل أصل عقد الإيجار معك؟"],["f","Evet, aslı da fotokopisi de var.","نعم، معي الأصل والنسخة."],["m","Tamam, dosyanız eksiksiz. Kartınız postayla gelecek.","حسناً، ملفّك كامل. ستصلك البطاقة بالبريد."],["f","Ne kadar sürer?","كم يستغرق ذلك؟"],["m","Birkaç hafta sürebilir. Durumu internetten takip edebilirsiniz.","قد يستغرق بضعة أسابيع. يمكنك متابعة الحالة عبر الإنترنت."],["f","Çok teşekkür ederim. Kolay gelsin.","شكراً جزيلاً. يعطيك العافية."]]},{"t":"مقابلة في الشارع","tt":"Sokak röportajı","em":"🎙️","r":{"m":["Muhabir Kamal","المراسل كمال"],"f":["Elif","إليف"]},"L":[["m","İyi günler. Ben Kamal, gazeteciyim. Size birkaç soru sorabilir miyim?","يوماً سعيداً. أنا كمال، صحفي. هل يمكنني أن أطرح عليك بضعة أسئلة؟"],["f","Tabii, ne hakkında?","طبعاً، عن ماذا؟"],["m","İklim değişikliği hakkında. Havadaki değişikliği hissediyor musunuz?","عن تغيّر المناخ. هل تشعرين بتغيّر الطقس؟"],["f","Evet, çok hissediyorum. Yazlar eskisinden çok daha sıcak.","نعم، أشعر به كثيراً. الصيف أشدّ حراً من قبل بكثير."],["m","Günlük hayatınızda ne değişti?","ماذا تغيّر في حياتك اليومية؟"],["f","Suyu daha dikkatli kullanıyoruz, israf etmiyoruz.","نستعمل الماء بحذر أكبر ولا نهدره."],["m","Sizce yetkililer yeterince şey yapıyor mu?","برأيك، هل يفعل المسؤولون ما يكفي؟"],["f","Bence daha fazla ağaç dikilmeli ve toplu taşıma artmalı.","برأيي يجب زرع مزيد من الأشجار وزيادة النقل العام."],["m","Adınızı ve yaşınızı öğrenebilir miyim?","هل يمكنني معرفة اسمك وعمرك؟"],["f","Elif, otuz iki yaşındayım. Öğretmenim.","إليف، عمري اثنان وثلاثون عاماً. أنا معلّمة."],["m","Görüşleriniz için çok teşekkürler, Elif Hanım.","شكراً جزيلاً على آرائك يا سيدة إليف."],["f","Ben teşekkür ederim, kolay gelsin.","بل أنا أشكرك، يعطيك العافية."]]},{"t":"مؤتمر صحفي","tt":"Basın toplantısı","em":"📰","r":{"m":["Gazeteci Kamal","الصحفي كمال"],"f":["Sözcü","المتحدثة الرسمية"]},"L":[["f","Sorularınızı alabilirim. Buyurun.","يمكنني تلقّي أسئلتكم. تفضّلوا."],["m","Teşekkürler. Kamal Alsalami, bağımsız gazeteciyim. Proje ne zaman başlayacak?","شكراً. كمال السلامي، صحفي مستقل. متى سيبدأ المشروع؟"],["f","Önümüzdeki ay başlıyoruz.","نبدأ الشهر القادم."],["m","Projenin maliyeti ne kadar?","كم تكلفة المشروع؟"],["f","Yaklaşık iki milyar lira. Ayrıntılar basın bülteninde var.","نحو ملياري ليرة. التفاصيل موجودة في البيان الصحفي."],["m","Çevreye etkisi hakkında bir rapor var mı?","هل يوجد تقرير عن أثره على البيئة؟"],["f","Evet, çevre raporu hazırlandı ve onaylandı.","نعم، أُعدّ التقرير البيئي ووُوفق عليه."],["m","Rapor kamuoyuyla paylaşılacak mı?","هل سيُنشر التقرير للرأي العام؟"],["f","Evet, gelecek hafta internet sitemizde yayımlanacak.","نعم، سيُنشر على موقعنا الأسبوع القادم."],["m","Son bir soru: Bölge halkının görüşü alındı mı?","سؤال أخير: هل أُخذ رأي سكان المنطقة؟"],["f","Evet, iki toplantı yaptık. Teşekkürler, başka soru almıyoruz.","نعم، عقدنا اجتماعين. شكراً، لا نتلقّى أسئلة أخرى."]]},{"t":"وصفة المنمن بالهاتف","tt":"A2 · الأمر","em":"📘","r":{"m":["Oğul","الابن"],"f":["Anne","الأم"]},"L":[["m","Anne, menemen yapmak istiyorum. Nasıl yapayım?","أمي، أريد أن أطبخ المنمن. كيف أطبخه؟"],["f","Önce bir soğanı ve iki biberi doğra.","أولاً قطّع بصلة وفلفلتين."],["m","Tamam, doğradım. Sonra?","حسناً، قطّعتها. ثم؟"],["f","Tavaya biraz yağ koy ve biberleri kızart.","ضع قليلاً من الزيت في المقلاة واقلِ الفلفل."],["m","Domatesleri de ekleyeyim mi?","هل أضيف الطماطم أيضاً؟"],["f","Evet, domatesleri rendele ve ekle. Beş dakika pişir.","نعم، ابشر الطماطم وأضفها. واطبخها خمس دقائق."],["m","Yumurtaları ne zaman koyayım?","متى أضع البيض؟"],["f","En son yumurtaları kır, biraz tuz ekle ve karıştır.","في النهاية اكسر البيض، وأضف قليلاً من الملح وحرّك."],["m","Çok kolaymış!","سهل جداً!"],["f","Ama ocağı çok açma, yavaş pişsin. Afiyet olsun!","لكن لا تجعل النار قوية، ليطبخ على مهل. بالعافية!"]]},{"t":"صديقان في المطعم","tt":"A2 · الرغبة والاقتراح","em":"📘","r":{"m":["Murat","مراد"],"f":["Elif","إليف"]},"L":[["f","Çok acıktım. Şu lokantaya girelim mi?","جعت كثيراً. هل ندخل هذا المطعم؟"],["m","Girelim. Cam kenarına oturalım.","لندخل. لنجلس بجانب النافذة."],["f","Menüye bakalım. Ben bir ezogelin çorbası alayım.","لننظر في القائمة. سآخذ شوربة إيزوغلين."],["m","Ben çorba içmeyeyim, doğrudan ana yemek alayım.","أنا لن أشرب الشوربة، سآخذ الطبق الرئيسي مباشرة."],["f","Adana kebap mı alalım, ızgara köfte mi?","هل نأخذ كباب أضنة أم كفتة مشوية؟"],["m","Köfte alalım, kebap çok acı olabilir.","لنأخذ الكفتة، فالكباب قد يكون حاراً جداً."],["f","Tamam. Tatlı da yiyelim mi?","حسناً. هل نأكل حلوى أيضاً؟"],["m","Yiyelim ama bir künefe alalım, ikimiz yiyelim.","لنأكل، لكن لنأخذ كنافة واحدة ونأكلها نحن الاثنين."],["f","Garsonu çağırayım mı?","هل أنادي النادل؟"],["m","Çağır. Bu sefer hesabı ben ödeyeyim.","ناديه. هذه المرة دعيني أدفع الحساب."],["f","Olmaz, bugün ben ısmarlayayım!","لا، اليوم أنا التي أعزمك!"]]},{"t":"المتدرّب الجديد","tt":"A2 · اللواحق ‎-lı و‎-sız و‎-lık","em":"📘","r":{"m":["Kerem","كرم"],"f":["Selin","سلين"]},"L":[["m","Yeni stajyeri gördün mü?","هل رأيتِ المتدرّب الجديد؟"],["f","Hangisi? Uzun boylu, gözlüklü olan mı?","أيّهم؟ الطويل الذي يلبس نظارة؟"],["m","Hayır, o muhasebeci. Stajyer kısa boylu ve kıvırcık saçlı.","لا، ذاك المحاسب. المتدرّب قصير وشعره مجعّد."],["f","Ha, tamam. Çok neşeli ve konuşkan biri.","آه، حسناً. شخص مرح جداً ويحب الكلام."],["m","Evet, ama biraz dikkatsiz. Bugün kahvemi şekerli getirdi!","نعم، لكنه غير منتبه قليلاً. اليوم أحضر قهوتي بالسكر!"],["f","Sen kahveni şekersiz mi içiyorsun?","هل تشرب قهوتك بلا سكر؟"],["m","Evet, sağlıklı beslenmeye çalışıyorum.","نعم، أحاول أن آكل طعاماً صحياً."],["f","Haklısın. Ben de artık tuzsuz yemek yiyorum.","معك حق. وأنا أيضاً صرت آكل طعاماً بلا ملح."],["m","Neyse, stajyer iyi niyetli bir genç. Ona yardımcı olalım.","على كل حال، المتدرّب شاب حسن النية. لنساعده."],["f","Tabii, arkadaşlık böyle başlar.","طبعاً، هكذا تبدأ الصداقة."]]},{"t":"كيف مرّت عطلتك؟","tt":"A2 · الماضي ‎-dı","em":"📘","r":{"m":["Ahmet","أحمد"],"f":["Zeynep","زينب"]},"L":[["f","Günaydın Ahmet! Hafta sonun nasıl geçti?","صباح الخير يا أحمد! كيف مرّت عطلتك؟"],["m","Çok güzel geçti. Cumartesi ailemle Büyükada'ya gittik.","مرّت جميلة جداً. يوم السبت ذهبنا مع عائلتي إلى بيوك أدا."],["f","Ne güzel! Orada ne yaptınız?","رائع! ماذا فعلتم هناك؟"],["m","Bisiklete bindik, denize baktık ve balık yedik.","ركبنا الدراجات، ونظرنا إلى البحر، وأكلنا السمك."],["f","Akşam kaçta döndünüz?","في أي ساعة عدتم مساءً؟"],["m","Saat sekizde döndük. Sen ne yaptın?","عدنا في الساعة الثامنة. وأنتِ ماذا فعلتِ؟"],["f","Ben hiçbir yere gitmedim. Evi temizledim ve bir kitap bitirdim.","أنا لم أذهب إلى أي مكان. نظّفت البيت وأنهيت كتاباً."],["m","Hangi kitabı okudun?","أي كتاب قرأتِ؟"],["f","Orhan Pamuk'un bir romanını okudum. Çok beğendim.","قرأت رواية لأورهان باموق. أعجبتني كثيراً."],["m","Pazar günü ne yaptın?","وماذا فعلتِ يوم الأحد؟"],["f","Pazar günü annemleri ziyaret ettim ve akşam erken yattım.","يوم الأحد زرت أهلي، ونمت باكراً في المساء."]]},{"t":"لماذا لم تأتِ إلى الحفلة؟","tt":"A2 · «كان» مع الأسماء، وçünkü","em":"📘","r":{"m":["Kemal","كمال"],"f":["Ayşe","عائشة"]},"L":[["f","Dün seni aradım ama telefonun kapalıydı.","اتصلت بك أمس لكن هاتفك كان مغلقاً."],["m","Evet, şarjı yoktu. Özür dilerim.","نعم، لم يكن فيه شحن. أعتذر."],["f","Partiye de gelmedin. Neredeydin?","ولم تأتِ إلى الحفلة أيضاً. أين كنت؟"],["m","Hastanedeydim çünkü annem biraz hastaydı.","كنت في المستشفى لأن أمي كانت مريضة قليلاً."],["f","Geçmiş olsun! Şimdi nasıl?","سلامتها! كيف هي الآن؟"],["m","Daha iyi, teşekkürler. Parti nasıldı?","أفضل، شكراً. كيف كانت الحفلة؟"],["f","Çok güzeldi. Herkes oradaydı, müzik de harikaydı.","كانت جميلة جداً. كان الجميع هناك، وكانت الموسيقى رائعة."],["m","Yemekler nasıldı?","وكيف كان الطعام؟"],["f","Lezzetliydi ama tatlı yoktu. Bu sebeple biraz üzüldüm!","كان لذيذاً لكن لم تكن هناك حلوى. لهذا حزنت قليلاً!"],["m","Bir dahaki partiye ben tatlı getiririm.","في الحفلة القادمة أُحضر أنا الحلوى."]]},{"t":"خبر زواج","tt":"A2 · ‎ile: مع / بواسطة","em":"📘","r":{"m":["Selim","سليم"],"f":["Leyla","ليلى"]},"L":[["f","Haberi duydun mu? Can ile Elif evlendi!","هل سمعت الخبر؟ جان وإليف تزوّجا!"],["m","Gerçekten mi? Nereden duydun?","حقاً؟ من أين سمعتِ؟"],["f","Elif'in annesiyle konuştum. Düğün geçen cumartesi Bursa'daydı.","تكلمت مع أم إليف. كان العرس يوم السبت الماضي في بورصة."],["m","Bursa'ya nasıl gittiler? Arabayla mı?","كيف ذهبوا إلى بورصة؟ بالسيارة؟"],["f","Hayır, vapurla gittiler. Misafirler de otobüsle geldi.","لا، ذهبوا بالعبّارة. والضيوف جاؤوا بالحافلة."],["m","Fotoğraf var mı?","هل توجد صور؟"],["f","Evet, Elif bana telefonla birkaç fotoğraf gönderdi. Bak!","نعم، أرسلت لي إليف بعض الصور بالهاتف. انظر!"],["m","Çok güzeller! Elif çok mutlu görünüyor.","جميلة جداً! إليف تبدو سعيدة جداً."],["f","Gelecek hafta onlarla yemeğe çıkalım mı?","هل نخرج معهم لتناول الطعام الأسبوع القادم؟"],["m","Tabii, onlarla buluşalım ve hediyemizi verelim.","طبعاً، لنلتقِ بهم ونقدّم هديتنا."]]},{"t":"ماذا ستفعل بعد التخرج؟","tt":"A2 · المستقبل ‎-ecek","em":"📘","r":{"m":["Burak","بوراك"],"f":["Deniz","دنيز"]},"L":[["f","Mezuniyetten sonra ne yapacaksın?","ماذا ستفعل بعد التخرج؟"],["m","Önce bir yıl çalışacağım, sonra yüksek lisans yapacağım.","أولاً سأعمل سنة، ثم سأدرس الماجستير."],["f","Nerede çalışacaksın?","أين ستعمل؟"],["m","Bir haber ajansında staj yapacağım.","سأتدرّب في وكالة أنباء."],["f","Harika! İstanbul'da mı kalacaksın?","رائع! هل ستبقى في إسطنبول؟"],["m","Evet, burada kalacağım. Sen ne yapacaksın?","نعم، سأبقى هنا. وأنتِ ماذا ستفعلين؟"],["f","Ben Almanya'ya gideceğim. Orada mühendislik okuyacağım.","سأذهب إلى ألمانيا. سأدرس الهندسة هناك."],["m","Ne zaman gideceksin?","متى ستذهبين؟"],["f","Eylülde gideceğim. Ama her yaz Türkiye'ye döneceğim.","سأذهب في سبتمبر. لكني سأعود إلى تركيا كل صيف."],["m","Seni çok özleyeceğiz!","سنشتاق إليكِ كثيراً!"],["f","Ben de sizi özleyeceğim. Her hafta görüntülü konuşacağız.","وأنا سأشتاق إليكم. سنتحدث بالفيديو كل أسبوع."]]},{"t":"عطلة العائلة","tt":"A2 · «سأكون» مع الأسماء","em":"📘","r":{"m":["Hasan","حسن"],"f":["Melek","ملك"]},"L":[["m","Yaz tatili için kararımızı verelim mi?","هل نقرّر بشأن عطلة الصيف؟"],["f","Evet. Bu yıl Karadeniz'e gidelim. Orada hava serin olacak.","نعم. هذا العام لنذهب إلى البحر الأسود. سيكون الطقس هناك لطيفاً."],["m","İyi fikir. Ama yol çok uzun olacak.","فكرة جيدة. لكن الطريق سيكون طويلاً جداً."],["f","Uçakla gidelim, yolculuk kısa olacak.","لنذهب بالطائرة، ستكون الرحلة قصيرة."],["m","Biletler çok pahalı olacak mı?","هل ستكون التذاكر غالية جداً؟"],["f","Şimdi alalım, o zaman ucuz olacak.","لنشترِها الآن، فتكون رخيصة."],["m","Tamam. Otelde kaç gün kalacağız?","حسناً. كم يوماً سنبقى في الفندق؟"],["f","Bir hafta. Çocuklar çok mutlu olacak.","أسبوعاً. سيكون الأطفال سعداء جداً."],["m","Annem de bizimle gelecek mi?","هل ستأتي أمي معنا أيضاً؟"],["f","Tabii, o da bizimle olacak. Tatil çok güzel olacak!","طبعاً، ستكون معنا أيضاً. ستكون العطلة جميلة جداً!"]]},{"t":"طقس الغد","tt":"A2 · ‎gibi و‎kadar: المقارنة","em":"📘","r":{"m":["Emre","أمره"],"f":["Gül","غُل"]},"L":[["m","Yarın hava nasıl olacak?","كيف سيكون الطقس غداً؟"],["f","Haberlerde dinledim. Bugün kadar soğuk olmayacak.","سمعت في الأخبار. لن يكون بارداً بقدر اليوم."],["m","Güzel. Kar yağacak mı?","جميل. هل ستثلج؟"],["f","Hayır, ama akşama kadar yağmur yağacak.","لا، لكن ستمطر حتى المساء."],["m","O zaman senin gibi kalın bir mont giyeceğim.","إذن سألبس معطفاً سميكاً مثلكِ."],["f","Bu montu geçen hafta aldım. Kuş tüyü gibi hafif.","اشتريت هذا المعطف الأسبوع الماضي. خفيف كالريش."],["m","Benim montum seninki kadar hafif değil ama çok sıcak.","معطفي ليس خفيفاً مثل معطفكِ، لكنه دافئ جداً."],["f","Bir de şemsiye al. Geçen yıl gibi ıslanma!","وخذ مظلة أيضاً. لا تتبلّل مثل العام الماضي!"],["m","Haklısın, geçen yıl sıçan gibi ıslandım!","معكِ حق، العام الماضي تبلّلت تماماً!"],["f","Bu sefer hazırlıklı ol. Yarın görüşürüz!","هذه المرة كن مستعداً. نلتقي غداً!"]]},{"t":"الجار الجديد","tt":"A2 · الماضي المنقول ‎-mış","em":"📘","r":{"m":["Osman","عثمان"],"f":["Fatma","فاطمة"]},"L":[["f","Yeni komşuyu gördün mü?","هل رأيت الجار الجديد؟"],["m","Görmedim ama kapıcı anlattı. Adı Kerem'miş.","لم أره، لكن البوّاب حكى لي. اسمه كرم، كما يقول."],["f","Ne iş yapıyormuş?","وماذا يعمل؟"],["m","Mimarmış. Daha önce Almanya'da çalışmış.","إنه مهندس معماري. وقد عمل سابقاً في ألمانيا."],["f","Evli mi?","هل هو متزوج؟"],["m","Evliymiş, iki çocuğu varmış. Eşi de öğretmenmiş.","متزوج، ولديه طفلان. وزوجته معلّمة، كما يقولون."],["f","Ne güzel! Çocuklar kaç yaşındaymış?","رائع! كم عمر الأطفال؟"],["m","Bilmiyorum. Ama dün akşam taşınmışlar, çok yorulmuşlar.","لا أعرف. لكنهم انتقلوا مساء أمس، وتعبوا كثيراً."],["f","O zaman onlara bir tepsi börek götürelim.","إذن لنحمل لهم صينية بوريك."],["m","İyi fikir! Kapıcı onların da çok iyi insanlar olduğunu söyledi.","فكرة جيدة! قال البوّاب إنهم أيضاً ناس طيبون جداً."]]},{"t":"صور العطلة","tt":"A2 · المبالغة والتصغير","em":"📘","r":{"m":["Can","جان"],"f":["Ece","أجه"]},"L":[["f","Tatil fotoğraflarına bak! Deniz masmavi, kum bembeyaz.","انظر إلى صور العطلة! البحر أزرق تماماً، والرمل أبيض تماماً."],["m","Harika! Bu küçücük ev ne?","رائع! ما هذا البيت الصغير جداً؟"],["f","Orada kaldık. Minicik ama tertemizdi.","أقمنا فيه. صغير جداً لكنه كان نظيفاً تماماً."],["m","Bahçe de yemyeşil. Burası neresi?","والحديقة خضراء تماماً. أين هذا المكان؟"],["f","Kaş'ta, küçük bir sahil kasabasında. Plaj bomboştu, kimse yoktu.","في كاش، بلدة ساحلية صغيرة. كان الشاطئ فارغاً تماماً، لم يكن هناك أحد."],["m","Bu adam kim? Yüzü kıpkırmızı olmuş!","من هذا الرجل؟ احمرّ وجهه تماماً!"],["f","O kardeşim. Adamcağız bütün gün güneşte uyumuş!","إنه أخي. المسكين نام طوال اليوم في الشمس!"],["m","Ben de seneye oraya gideceğim.","وأنا سأذهب إلى هناك السنة القادمة."],["f","Git, ama azıcık güneş kremi sür!","اذهب، لكن ضع قليلاً من كريم الشمس!"]]},{"t":"نادرة من نوادر نصر الدين خوجا","tt":"A2 · ‎diye ونقل الكلام، وhem / ne / ya","em":"📘","r":{"m":["Mert","مرت"],"f":["Seda","سدا"]},"L":[["m","Sana bir Nasreddin Hoca fıkrası anlatayım mı?","هل أحكي لكِ نادرة من نوادر نصر الدين خوجا؟"],["f","Anlat! Hem dinlerim hem gülerim.","احكِ! أستمع وأضحك معاً."],["m","Bir gün Hoca komşusundan bir kazan istemiş.","ذات يوم استعار الخوجا قِدراً كبيرة من جاره."],["f","Sonra ne olmuş?","ثم ماذا حدث؟"],["m","Kazanı geri verirken içine küçücük bir tencere koymuş ve \"Kazanınız doğurdu\" demiş.","عندما أعاد القِدر وضع داخلها قِدراً صغيرة جداً، وقال: «قِدركم ولدت»."],["f","Komşu ne yapmış?","وماذا فعل الجار؟"],["m","Komşu hem şaşırmış hem sevinmiş, tencereyi almış.","تعجّب الجار وفرح معاً، وأخذ القِدر الصغيرة."],["f","Sonra?","ثم؟"],["m","Hoca kazanı yine almış, ama bu sefer ne geri getirmiş ne bir şey söylemiş.","استعار الخوجا القِدر مرة أخرى، لكنه هذه المرة لم يُعِدها ولم يقل شيئاً."],["f","Komşu \"Kazanım nerede?\" diye sormamış mı?","ألم يسأل الجار: «أين قِدري؟»"],["m","Sormuş. Hoca da \"Kazanınız öldü\" demiş.","سأل. فقال الخوجا: «قِدركم ماتت»."],["f","Komşu ne demiş?","وماذا قال الجار؟"],["m","\"Kazan hiç ölür mü?\" diye kızmış. Hoca da \"Doğurduğuna inandın, öldüğüne neden inanmıyorsun?\" demiş.","غضب قائلاً: «وهل تموت القِدر؟» فقال الخوجا: «صدّقتَ أنها ولدت، فلماذا لا تصدّق أنها ماتت؟»"],["f","Ha ha! Hem akıllı hem komik bir fıkra!","ها ها! نادرة ذكية ومضحكة معاً!"]]},{"t":"ماذا تفعل في وقت فراغك؟","tt":"A2 · المضارع الواسع","em":"📘","r":{"m":["Serkan","سركان"],"f":["Aylin","آيلين"]},"L":[["f","Boş zamanlarında ne yaparsın?","ماذا تفعل في أوقات فراغك؟"],["m","Genellikle kitap okurum ya da yüzerim. Sen?","عادةً أقرأ الكتب أو أسبح. وأنتِ؟"],["f","Ben resim yaparım. Bazen de arkadaşlarımla sinemaya giderim.","أنا أرسم. وأحياناً أذهب إلى السينما مع صديقاتي."],["m","Ne tür filmler seversin?","أي نوع من الأفلام تحبين؟"],["f","Komedi severim, korku filmi hiç izlemem.","أحب الكوميديا، ولا أشاهد أفلام الرعب أبداً."],["m","Ben de korku filmlerini sevmem. Sabahları spor yapar mısın?","وأنا أيضاً لا أحب أفلام الرعب. هل تمارسين الرياضة صباحاً؟"],["f","Evet, her sabah yarım saat koşarım. Sen erken kalkar mısın?","نعم، أركض نصف ساعة كل صباح. وهل تستيقظ أنت باكراً؟"],["m","Hayır, ben geç kalkarım. Ama akşamları yürürüm.","لا، أنا أستيقظ متأخراً. لكني أمشي في المساء."],["f","O zaman bir akşam birlikte yürüyelim.","إذن لنتمشَّ معاً في مساءٍ ما."],["m","Olur, cumartesi akşamı sahilde buluşuruz.","حسناً، نلتقي مساء السبت على الشاطئ."]]},{"t":"في الفندق","tt":"A2 · الطلب والرجاء بأدب","em":"📘","r":{"m":["Ahmet Bey","السيد أحمد"],"f":["Resepsiyonist","موظفة الاستقبال"]},"L":[["f","Hoş geldiniz. Size nasıl yardımcı olabilirim?","أهلاً بك. كيف يمكنني مساعدتك؟"],["m","İyi akşamlar. Rezervasyonum var, adım Ahmet Yılmaz.","مساء الخير. عندي حجز، اسمي أحمد يلماز."],["f","Kimliğinizi verebilir misiniz?","هل يمكنك إعطائي هويتك؟"],["m","Tabii, buyurun. Deniz manzaralı bir oda verebilir misiniz?","طبعاً، تفضّلي. هل يمكنك إعطائي غرفة تطل على البحر؟"],["f","Bakayım. Evet, üç yüz beş numaralı oda boş.","دعني أرى. نعم، الغرفة رقم 305 فارغة."],["m","Çok teşekkürler. Bavulumu odaya çıkarır mısınız?","شكراً جزيلاً. هل تحملون حقيبتي إلى الغرفة؟"],["f","Tabii, görevli hemen getirir. Başka bir isteğiniz var mı?","طبعاً، سيحضرها الموظف حالاً. هل لديك طلب آخر؟"],["m","Yarın sabah beni saat yedide uyandırır mısınız?","هل توقظونني غداً في السابعة صباحاً؟"],["f","Elbette. Kahvaltı yedi ile on arasında.","بالطبع. الفطور بين السابعة والعاشرة."],["m","İnternet şifresini alabilir miyim?","هل يمكنني أخذ كلمة سر الإنترنت؟"],["f","Tabii, kartın arkasında yazıyor. İyi geceler!","طبعاً، مكتوبة خلف البطاقة. ليلة سعيدة!"]]},{"t":"أين مراد؟","tt":"A2 · اللاحقة ‎-dır: التأكيد والتخمين","em":"📘","r":{"m":["Ali","علي"],"f":["Zeynep","زينب"]},"L":[["m","Murat neden gelmedi? Saat yedi buçuk oldu.","لماذا لم يأتِ مراد؟ صارت الساعة السابعة والنصف."],["f","Bilmiyorum. Trafikte kalmıştır.","لا أعرف. لا بدّ أنه علق في الزحام."],["m","Telefonunu da açmıyor.","ولا يردّ على هاتفه أيضاً."],["f","Metrodadır, orada bazen telefon çekmez.","لعله في المترو، هناك أحياناً لا تلتقط الشبكة."],["m","Belki de uyuyordur! Dün gece çok geç yattı.","أو لعله نائم! نام متأخراً جداً ليلة أمس."],["f","Olabilir. Üç gündür çok yoğun çalışıyor.","ممكن. يعمل بكثافة منذ ثلاثة أيام."],["m","O zaman yorgundur. Biz siparişimizi verelim mi?","إذن لا بدّ أنه متعب. هل نطلب طعامنا؟"],["f","Verelim. Burada köfte çok meşhurdur.","لنطلب. الكفتة هنا مشهورة جداً."],["m","Bak, mesaj geldi: \"Yoldayım, on dakikaya oradayım.\"","انظري، وصلت رسالة: «أنا في الطريق، أصل خلال عشر دقائق»."],["f","Gördün mü? Trafikte kalmış!","أرأيت؟ لقد علق في الزحام!"]]},{"t":"مقابلة عمل","tt":"A2 · القدرة ‎-ebil","em":"📘","r":{"m":["Yusuf","يوسف"],"f":["İK Müdürü","مديرة الموارد البشرية"]},"L":[["f","Hoş geldiniz. Kendinizden biraz bahseder misiniz?","أهلاً بك. هل تحدثنا عن نفسك قليلاً؟"],["m","Adım Yusuf. Gazetecilik okudum ve beş yıldır muhabirlik yapıyorum.","اسمي يوسف. درست الصحافة وأعمل مراسلاً منذ خمس سنوات."],["f","Hangi dilleri konuşabiliyorsunuz?","أي لغات تستطيع أن تتكلم بها؟"],["m","Arapça ve İngilizce konuşabiliyorum. Türkçem de iyi.","أستطيع التكلم بالعربية والإنجليزية. وتركيتي جيدة أيضاً."],["f","Video çekebilir ve montaj yapabilir misiniz?","هل تستطيع التصوير والمونتاج؟"],["m","Video çekebilirim ama montajı çok iyi yapamam.","أستطيع التصوير، لكني لا أجيد المونتاج كثيراً."],["f","Hafta sonları çalışabilir misiniz?","هل تستطيع العمل في عطلة نهاية الأسبوع؟"],["m","Evet, gerekirse çalışabilirim.","نعم، إن لزم الأمر أستطيع العمل."],["f","Ne zaman başlayabilirsiniz?","متى تستطيع أن تبدأ؟"],["m","Önümüzdeki aydan itibaren başlayabilirim.","أستطيع البدء ابتداءً من الشهر القادم."],["f","Teşekkürler. Size bir hafta içinde haber verebiliriz.","شكراً. نستطيع إبلاغك خلال أسبوع."]]},{"t":"يومان في إسطنبول","tt":"A2 · استعمالات ‎-ebil: الإذن والاحتمال والاقتراح","em":"📘","r":{"m":["Halid","خالد"],"f":["Merve","مروة"]},"L":[["m","İstanbul'da sadece iki günüm var. Neler yapabilirim?","عندي يومان فقط في إسطنبول. ماذا يمكنني أن أفعل؟"],["f","Önce Sultanahmet'e gidebilirsin. Ayasofya'yı ve Topkapı Sarayı'nı görebilirsin.","يمكنك الذهاب أولاً إلى السلطان أحمد. ويمكنك رؤية آيا صوفيا وقصر طوب قابي."],["m","Yarın yağmur yağabilir. Yağmurda ne yapabilirim?","قد تمطر غداً. ماذا أفعل في المطر؟"],["f","Kapalıçarşı'yı gezebilirsin, orası kapalı. Müzelere de gidebilirsin.","يمكنك التجول في البازار المسقوف، فهو مغطّى. ويمكنك الذهاب إلى المتاحف أيضاً."],["m","Akşam nerede yemek yiyebilirim?","أين يمكنني تناول العشاء؟"],["f","Kadıköy'de güzel lokantalar var. Vapurla gidebilirsin.","في قاضي كوي مطاعم جميلة. يمكنك الذهاب بالعبّارة."],["m","Vapura nasıl binebilirim?","كيف يمكنني ركوب العبّارة؟"],["f","İstanbulkart ile binebilirsin. Kartı iskeleden alabilirsin.","يمكنك الركوب بإسطنبول كارت. ويمكنك شراء البطاقة من المرسى."],["m","Bir de Türk kahvesi içmek istiyorum.","وأريد أيضاً أن أشرب القهوة التركية."],["f","Galata'da çok güzel kafeler var. Orada hem kahve içebilir hem manzarayı görebilirsin.","في غلطة مقاهٍ جميلة جداً. هناك يمكنك أن تشرب القهوة وترى المنظر معاً."],["m","Çok teşekkürler, çok yardımcı oldun!","شكراً جزيلاً، ساعدتِني كثيراً!"]]},{"t":"سندويش السمك في أمين أونو","tt":"A2 · الربط بـ ‎-ıp و‎-madan","em":"📘","r":{"m":["Efe","إفه"],"f":["Duygu","دويغو"]},"L":[["f","Çok acıktım ama oturup yemek yiyecek vaktim yok.","جعت كثيراً، لكن ليس عندي وقت لأجلس وآكل."],["m","O zaman ayaküstü bir şey yiyelim. Balık ekmek alıp sahilde yiyebiliriz.","إذن لنأكل شيئاً على عجل. يمكننا أن نشتري سندويش سمك ونأكله على الشاطئ."],["f","İyi fikir! Ama ben balık ekmeği hiç denemedim.","فكرة جيدة! لكني لم أجرّب سندويش السمك أبداً."],["m","İstanbul'a gelip balık ekmek yemeden gitmek olmaz!","لا يصحّ أن تأتي إلى إسطنبول وترحلي دون أن تأكلي سندويش السمك!"],["f","Haklısın. Sonra da bir simit alıp vapura binelim mi?","معك حق. ثم هل نشتري سميطاً ونركب العبّارة؟"],["m","Olur. Ama vapura binmeden önce bir çay içelim.","حسناً. لكن قبل أن نركب العبّارة لنشرب شاياً."],["f","Tamam. Bak, kuyruk var. Sıra beklemeden alamayız.","حسناً. انظر، هناك طابور. لا نستطيع الشراء دون أن ننتظر دورنا."],["m","Sorun değil, ben sırada bekleyip iki tane alırım.","لا مشكلة، أنا أنتظر في الطابور وأشتري اثنين."],["f","Ben de gidip içecek alayım.","وأنا أذهب وأشتري المشروبات."],["m","Ayran alıp gel, balıkla çok güzel gider!","أحضري عيراناً، فهو يناسب السمك جداً!"]]}];
+/* ===================== live the dialogue =====================
+   whole dialogues from Ozan (20 everyday + 18 from the A2 curriculum): the other person speaks,
+   you pick your line (or the missing word in it), and the conversation goes on. */
+GAMES.dlg={t:'أكمل الحوار',s:'عِش حواراً كاملاً: اسمع الطرف الآخر واختر ما تقوله',from:'',c:'c-ok',g:'💬'};
+function dlgBubbles(d,role,hist,mine){
+  const nm=g=>esc((d.r&&d.r[g]&&d.r[g][1])||'');
+  return `<div class="dl">${hist.map(l=>`<div class="bb ${l[0]===role?'me':''}" data-act="say" data-t="${esc(l[1])}"><small>${nm(l[0])}</small><span class="tr">${esc(l[1])}</span><span class="ba">${esc(l[2])}</span></div>`).join('')}${mine}</div>`}
+function mkDlgItems(d){
+  const cnt=g=>d.L.filter((l,k)=>k>0&&l[0]===g).length;const roles=['m','f'].filter(g=>cnt(g)>=2);const role=roles[Math.random()*roles.length|0]||'m';
+  const out=[];
+  d.L.forEach((l,k)=>{if(k===0||l[0]!==role)return;const hist=d.L.slice(Math.max(0,k-3),k);const me=esc((d.r&&d.r[role]&&d.r[role][1])||'أنت');
+    const q=`دورك أنت: <b>${me}</b><small>${esc(d.em||'')} ${esc(d.t)}</small>`;
+    const toks=l[1].split(' ');const cand=toks.map((t,i)=>[t.replace(/[.,?!;:…]/g,''),i]).filter(([t])=>t.length>=3&&!/['’]/.test(t));
+    if(toks.length>=4&&cand.length&&Math.random()<.35){const [ans,idx]=cand[Math.random()*cand.length|0];
+      const pool=shuffle(DLGA.flatMap(x=>x.L.flatMap(y=>y[1].split(' ').map(t=>t.replace(/[.,?!;:…]/g,'')))).filter(t=>t.length>=3&&!/['’]/.test(t)&&lower(t)!==lower(ans)));
+      const opts=[ans];for(const t of pool){if(!opts.some(o=>lower(o)===lower(t)))opts.push(t);if(opts.length===4)break}
+      const shown=toks.map((t,i)=>i===idx?`<span class="blank">＿＿＿</span>${esc(t.match(/[.,?!;:…]+$/)?.[0]||'')}`:esc(t)).join(' ');
+      out.push(mcq(dlgBubbles(d,role,hist,`<div class="bb me ask"><small>${me}</small><span class="tr">${shown}</span><span class="ba">${esc(l[2])}</span></div>`),opts,ans,{q:q.replace('دورك أنت','أكمل جملتك'),trOpts:1,two:1,say:l[1],sayQ:hist[hist.length-1][1],autoSay:1,full:l[1],why:esc(l[2])}));return}
+    const same=shuffle(d.L.filter((x,j)=>j!==k&&x[1]!==l[1]&&j!==k-1).map(x=>x[1])).slice(0,2);
+    const other=pick(DLGA.filter(x=>x!==d).flatMap(x=>x.L.filter(y=>y[0]===role).map(y=>y[1])),4-1-same.length);
+    out.push(mcq(dlgBubbles(d,role,hist,`<div class="bb me ask">…؟</div>`),[l[1],...same,...other],l[1],{q,trOpts:1,one:1,say:l[1],sayQ:hist[hist.length-1][1],autoSay:1,why:esc(l[2])}))});
+  return out}
+function pickDlg(){const seen=P.dlgSeen||[];let pool=DLGA.filter(d=>!seen.includes(d.tt));if(!pool.length){P.dlgSeen=[];pool=DLGA}
+  const d=pool[Math.random()*pool.length|0];P.dlgSeen=[...(P.dlgSeen||[]),d.tt].slice(-30);return d}
 function makeMastery(type){
+  if(type==='dlg'){const d=pickDlg();save();return mkDlgItems(d)}
   if(type==='pairs')return mkPairs(12);
   if(type==='reply')return mkReply(10);
   if(type==='zaman')return mkZaman(10);
@@ -1754,7 +2030,7 @@ function makeMastery(type){
   if(type==='echo')return mkEcho();
   if(type==='spell')return mkSpell(8);
   if(type==='a2')return mkA2(10);
-  if(type==='daily')return [...mkPairs(2),...mkReply(2),...mkZaman(2),...mkSpell(2),...mkDikte(1,1),...mkSayi(1),...mkA2(1)];
+  if(type==='daily')return [...mkPairs(1),...pick(mkDlgItems(DLGA[Math.random()*DLGA.length|0]),1),...mkReply(2),...mkZaman(2),...mkSpell(2),...mkDikte(1,1),...mkSayi(1),...mkA2(1)];
   return null}
 /* ---- rendering of the new kinds ---- */
 const TKEYS=['ç','ğ','ı','İ','ö','ş','ü'];
@@ -1814,7 +2090,7 @@ const TABS=[
 ];
 const TITLE={home:'اليوم',games:'الألعاب',talk:'المحادثة',me:'التقدّم',cats:'تعلّم كلمات'};
 const GICON={learn:['i-blue','Aa'],review:['i-teal','↻'],match:['i-orange','⇄'],listen:['i-green','♪'],harmony:['i-red','e|a'],build:['i-indigo','+'],cloze:['i-teal','_'],order:['i-orange','123'],bridges:['i-purple','ع'],role:['i-blue','…'],kahoot:['i-purple',ICON.bolt]};
-Object.assign(GICON,{daily:['i-orange','★'],pairs:['i-red','ı|i'],dikte:['i-blue','✎'],echo:['i-green','◎'],reply:['i-teal','↩'],zaman:['i-purple','⏱'],spell:['i-indigo','abc'],sayi:['i-orange','42'],a2:['i-blue','A2']});
+Object.assign(GICON,{dlg:['i-green','💬'],daily:['i-orange','★'],pairs:['i-red','ı|i'],dikte:['i-blue','✎'],echo:['i-green','◎'],reply:['i-teal','↩'],zaman:['i-purple','⏱'],spell:['i-indigo','abc'],sayi:['i-orange','42'],a2:['i-blue','A2']});
 function render(){
   if(['home','games','talk','me'].includes(S.screen))S.lastTab=S.screen;
   const a=$('#app');
@@ -1858,7 +2134,7 @@ function vHome(){
      ${gameCell('harmony')}
      ${gameCell('role')}
    </div></section>
-   <section><h2 class="gtitle">جديد: ألعاب الإتقان</h2><div class="group">${gameCell('pairs')}${gameCell('dikte')}${gameCell('echo')}</div></section>
+   <section><h2 class="gtitle">جديد: ألعاب الإتقان</h2><div class="group">${gameCell('dlg')}${gameCell('pairs')}${gameCell('dikte')}${gameCell('echo')}</div></section>
    <section><h2 class="gtitle">كلمة اليوم</h2>${wordOfDay()}</section>
   </div>`}
 function wordOfDay(){const pool=BRIDGES.filter(b=>b.kind==='shift');const n=Math.floor(new Date(today()).getTime()/864e5)%pool.length;const b=pool[n];
@@ -1867,7 +2143,7 @@ function vGames(){const due=dueWords().length;
   return `<div class="lt"><h1>الألعاب</h1><p>كل لعبة مأخوذة من أنجح فكرة في تطبيق مشهور</p></div>
   <div class="stack">
    <section><h2 class="gtitle">تحدٍّ</h2><div class="group">${gameCell('daily',P.dailyDone===today()?'<span class="v" style="color:var(--green)">✓</span>':'<span class="badge">+30</span>')}${gameCell('kahoot')}</div><p class="gfoot">عشرة أسئلة بالوقت ضد أربعة منافسين، والأسرع يربح أكثر.</p></section>
-   <section><h2 class="gtitle">ألعاب الإتقان</h2><div class="group">${gameCell('pairs')}${gameCell('dikte')}${gameCell('echo')}${gameCell('reply')}${gameCell('zaman')}${gameCell('spell')}${gameCell('sayi')}${gameCell('a2')}</div><p class="gfoot">الأذن أولاً ثم اللسان: تميّز الأصوات المتشابهة، تكتب ما تسمع، تردّد بصوتك، وتردّ كما يردّ الأتراك.</p></section>
+   <section><h2 class="gtitle">ألعاب الإتقان</h2><div class="group">${gameCell('dlg')}${gameCell('pairs')}${gameCell('dikte')}${gameCell('echo')}${gameCell('reply')}${gameCell('zaman')}${gameCell('spell')}${gameCell('sayi')}${gameCell('a2')}</div><p class="gfoot">الأذن أولاً ثم اللسان: تميّز الأصوات المتشابهة، تكتب ما تسمع، تردّد بصوتك، وتردّ كما يردّ الأتراك.</p></section>
    <section><h2 class="gtitle">تعلّم وثبّت</h2><div class="group">${gameCell('learn')}${gameCell('review',due?`<span class="badge">${due}</span>`:'')}${gameCell('match')}${gameCell('listen')}</div><p class="gfoot">مستوحاة من Drops وMemrise وAnki وDuolingo وPimsleur.</p></section>
    <section><h2 class="gtitle">أسرار التركية</h2><div class="group">${gameCell('harmony')}${gameCell('build')}${gameCell('cloze')}${gameCell('order')}</div><p class="gfoot">الانسجام الصوتي واللواحق هما قلب التركية. هنا تتدرب عليهما مباشرة.</p></section>
    <section><h2 class="gtitle">لأنك تتكلم العربية</h2><div class="group">${gameCell('bridges')}</div><p class="gfoot">مئات الكلمات التركية عربية الأصل، وبعضها تغيّر معناه.</p></section>
