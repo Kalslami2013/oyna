@@ -1784,7 +1784,7 @@ function stopAll(){try{CL.player&&!CL.unlocking&&CL.player.pause()}catch{}try{'s
 async function speakOne(text,rate,tok){
   if(!text)return;
   try{const idx=CL.idx||await clIdx();const e=idx&&idx.clips[ckey(text)];
-    if(e){if(!CL.bufs[e[0]])CL.bufs[e[0]]=fetch(SND_DIR+idx.files[e[0]]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(x=>{delete CL.bufs[e[0]];throw x});
+    if(e){clBuf(idx,e[0]);
       const ab=(await CL.bufs[e[0]]).slice(e[1],e[1]+e[2]);if(tok!==CL.tok)return;
       const url=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'}));const p=clPlayer();p.onended=p.onpause=p.onerror=null;p.muted=false;p.src=url;
       const rt=rate&&rate<.8?.75:1;try{p.defaultPlaybackRate=rt;p.playbackRate=rt}catch{}
@@ -1793,11 +1793,14 @@ async function speakOne(text,rate,tok){
   }catch{}
   if(tok!==CL.tok)return;
   return devSpeak(text,rate)}
+function clBuf(idx,i){if(!CL.bufs[i])CL.bufs[i]=fetch(SND_DIR+idx.files[i]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(x=>{delete CL.bufs[i];throw x});return CL.bufs[i]}
+/* load the sound files a game will need before the first answer, so "Doğru!" and the word follow each other at once */
+function clWarm(list){(CL.idx?Promise.resolve(CL.idx):clIdx()).then(idx=>{if(!idx)return;const seen=new Set();for(const t of list){if(typeof t!=='string'||!t)continue;const e=idx.clips[ckey(t)];if(e&&!seen.has(e[0])){seen.add(e[0]);clBuf(idx,e[0]).catch(()=>{})}}}).catch(()=>{})}
 function devSpeak(text,rate){return new Promise(res=>{if(!('speechSynthesis' in window)||!trVoice)return res();try{const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';u.voice=trVoice;u.rate=rate||P.rate||.9;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,9000)}catch{res()}})}
 function speak(text,rate){CL.tok++;const tok=CL.tok;stopAll();return speakOne(text,rate,tok)}
-async function speakSeq(list,rate){CL.tok++;const tok=CL.tok;stopAll();for(const t of list){if(tok!==CL.tok)return;await speakOne(t,rate,tok);if(tok!==CL.tok)return;await new Promise(r=>setTimeout(r,200))}}
+async function speakSeq(list,rate){CL.tok++;const tok=CL.tok;stopAll();clWarm(list);for(const t of list){if(tok!==CL.tok)return;await speakOne(t,rate,tok);if(tok!==CL.tok)return;await new Promise(r=>setTimeout(r,120))}}
 const fbWord=(ok,timeout)=>timeout?'Süre doldu!':ok?'Doğru!':'Yanlış!';
-clIdx();
+clIdx().then(()=>clWarm(['Doğru!','Yanlış!']));
 
 /* ===================== text-to-speech ===================== */
 let trVoice=null,ttsReady=false;
@@ -2132,6 +2135,7 @@ const TITLE={home:'اليوم',games:'الألعاب',talk:'المحادثة',me
 const GICON={learn:['i-blue','Aa'],review:['i-teal','↻'],match:['i-orange','⇄'],listen:['i-green','♪'],harmony:['i-red','e|a'],build:['i-indigo','+'],cloze:['i-teal','_'],order:['i-orange','123'],bridges:['i-purple','ع'],role:['i-blue','…'],kahoot:['i-purple',ICON.bolt]};
 Object.assign(GICON,{dlg:['i-green','💬'],daily:['i-orange','★'],pairs:['i-red','ı|i'],dikte:['i-blue','✎'],echo:['i-green','◎'],reply:['i-teal','↩'],zaman:['i-purple','⏱'],spell:['i-indigo','abc'],sayi:['i-orange','42'],a2:['i-blue','A2']});
 function render(){
+  if(S.screen==='play'&&G&&!G._w){G._w=1;clWarm(G.items.flatMap(it=>[it.say,it.sayQ,it.word,it.answer,it.full]))}
   if(['home','games','talk','me'].includes(S.screen))S.lastTab=S.screen;
   const a=$('#app');
   if(S.screen==='role'||S.screen==='free'){lockPage(true);renderChat();return}
@@ -2518,7 +2522,7 @@ const kPts=(ok,ms,T,streak)=>ok?Math.round(1000*(1-(ms/(T*1000))/2))+(streak>=2?
 function kNew(){const mode=P.khMode||'mix';
   K={phase:'lobby',mode,players:[{name:'Sen',me:1,color:'#fff',score:0,streak:0},...KBOTS.map(([n,c])=>({name:n,color:c,skill:.48+Math.random()*.38,score:0,streak:0}))]}}
 function kStart(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch{}
-  const pc=kPace();K.qs=kBuild(K.mode).map(q=>({...q,T:Math.round(q.T*pc[2])}));K.readMs=pc[3]*1000;K.i=-1;K.right=0;K.best=0;K.missed=[];K.players.forEach(p=>{p.score=0;p.streak=0;p.prev=0});K.phase='count';K.n=3;render();sfx.beep();
+  const pc=kPace();K.qs=kBuild(K.mode).map(q=>({...q,T:Math.round(q.T*pc[2])}));clWarm(K.qs.flatMap(q=>Object.values(q).flatMap(v=>Array.isArray(v)?v:[v])));K.readMs=pc[3]*1000;K.i=-1;K.right=0;K.best=0;K.missed=[];K.players.forEach(p=>{p.score=0;p.streak=0;p.prev=0});K.phase='count';K.n=3;render();sfx.beep();
   K.to=setInterval(()=>{K.n--;if(K.n>0){render();sfx.beep()}else{clearInterval(K.to);sfx.go();kNext()}},800)}
 function kNext(){K.i++;if(K.i>=K.qs.length){kFinish();return}
   const q=K.qs[K.i];K.pick=null;K.res=null;K.phase='read';if(ttsReady&&q.bigTr&&!q.small)speak(q.big);
