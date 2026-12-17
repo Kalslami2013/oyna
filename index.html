@@ -195,6 +195,9 @@ button{font:inherit;color:inherit}
 .tile{border:0;background:var(--card);border-radius:10px;padding:9px 13px;font-family:var(--round);font-weight:600;font-size:19px;cursor:pointer;box-shadow:var(--shadow),inset 0 0 0 1px var(--sep)}
 .tile:active{transform:scale(.96)}
 .tile.used{visibility:hidden}
+.undo{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.ub{border:1px solid var(--sep);background:var(--fill);color:var(--ink);border-radius:12px;padding:11px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.uhint{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 0}
 .tile.root{color:var(--tint);box-shadow:inset 0 0 0 1.5px var(--tint)}
 .answer{min-height:64px;border-bottom:1px solid var(--sep);display:flex;flex-wrap:wrap;gap:8px;align-items:center;direction:ltr;padding:8px 0}
 .answer.word{justify-content:center;gap:0;border:1.5px dashed var(--sep);border-radius:14px;padding:10px;font-size:28px;min-height:70px}
@@ -2337,6 +2340,7 @@ function vPlay(){const it=G.items[G.i];const pct=G.i/G.items.length*100;
   if(it.kind==='match'){if(!it.state){it.state={left:shuffle(it.pairs.map(p=>p.tr)),right:shuffle(it.pairs.map(p=>p.ar)),done:[],a:null,b:null}}const m=it.state;
     body=`<p class="qlabel">طابق الأزواج<small>الجولة ${G.i+1} من ${G.items.length}</small></p><div class="match"><div class="col">${m.left.map(t=>`<button class="mi tr ${m.done.includes(t)?'done':''} ${m.a===t?'sel':''}" data-act="ml" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="col">${m.right.map(t=>{const p=it.pairs.find(x=>x.ar===t);return `<button class="mi ${m.done.includes(p.tr)?'done':''} ${m.b===t?'sel':''}" data-act="mr" data-v="${esc(t)}">${esc(t)}</button>`}).join('')}</div></div>`}
   if(it.kind==='type'||it.kind==='spell'||it.kind==='echo')body=vMastery(it);
+  if(['spell','order','build'].includes(it.kind)&&G.state==='q'&&G.sel.length)body+=`<div class="undo"><button class="ub" data-act="spBack">⌫ امسح آخر ${it.kind==='spell'?'حرف':'قطعة'}</button><button class="ub" data-act="spClear">↺ ابدأ من جديد</button></div><p class="uhint">أو اضغط على أي ${it.kind==='spell'?'حرف':'قطعة'} في الإطار لإزالتها</p>`;
   return `<div class="play wrap"><div class="ptop">${closeBtn('quit')}<div class="prog"><i style="width:${pct}%"></i></div><span class="lvb">${LV_NAMES[LV()-1]}</span><span class="combo">${G.combo>=3?'×'+G.combo:''}</span></div>
    <div class="pbody">${body}</div>${fbar(it)}</div>`}
 function fbar(it){
@@ -2659,6 +2663,8 @@ document.addEventListener('click',e=>{
    case 'learnNext':if(L.i<L.words.length-1){L.i++;render();if(ttsReady)speak(L.words[L.i].tr)}else{G={type:'learnquiz',items:makeItems('learnquiz',L.words),i:0,ok:0,xp:0,combo:0,state:'q',sel:[],t0:Date.now(),missed:[]};S.screen='play';render()}break;
    case 'ans':{if(G.state!=='q')return;const it=G.items[G.i];const o=it.options[+el.dataset.k];G.pick=o;answer(o===it.answer,it.word);break}
    case 'sel':{const i=+el.dataset.i;if(G.state!=='q'||G.sel.includes(i))return;G.sel.push(i);render();break}
+   case 'spBack':{if(G.state!=='q')return;G.sel.pop();render();break}
+   case 'spClear':{if(G.state!=='q')return;G.sel=[];render();break}
    case 'unsel':{if(G.state!=='q')return;G.sel.splice(+el.dataset.k,1);render();break}
    case 'check':{const it=G.items[G.i];if(it.kind==='spell'){answer(G.sel.map(i=>it.letters[i]).join('')===it.answer);break}if(it.kind==='order'){const got=G.sel.map(i=>it.toks[i].t).join(' ');answer(got===it.s.tr)}else{const got=G.sel.map(i=>it.blocks[i].t).join('');answer(got===it.b.p.join(''))}break}
    case 'ml':case 'mr':{const it=G.items[G.i],m=it.state;const v=el.dataset.v;if(a==='ml'){m.a=v;if(ttsReady)speak(v)}else m.b=v;
