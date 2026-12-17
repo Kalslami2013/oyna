@@ -139,7 +139,9 @@ button{font:inherit;color:inherit}
 .bar i{display:block;height:100%;background:var(--teal);border-radius:3px}
 .segc{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
 .segc button{border:0;background:none;border-radius:7px;padding:5px 12px;font-size:14px;font-weight:500;cursor:pointer;flex:1;white-space:nowrap}
-.lvseg button{padding:8px 4px;font-size:15px}
+.lvseg button{padding:9px 4px;font-size:15px;color:var(--muted)}
+.lvseg button[aria-pressed="true"]{background:linear-gradient(90deg,#E0489A,#7B3FE4)!important;color:#fff!important;font-weight:700;box-shadow:0 2px 10px rgba(123,63,228,.45)!important}
+.lvnote{font-size:13px;color:var(--muted);margin:6px 4px 0;line-height:1.5}
 .segc button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
 .banner{background:var(--orange-soft);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}
 /* tab bar */
@@ -1975,7 +1977,8 @@ const REPL=()=>{const m=[3,5,99][LV()-1];return REPLY.filter(r=>wcount(r[2])<=m&
 const SAYIL=()=>SAYI.filter(s=>LV()>=3||(LV()===1?(/^\d{1,2}$/.test(s[1])||/^\d{1,2}:(00|30)$/.test(s[1])):!/^\d{4}$/.test(s[1])||s[1]==='1000'||/lira/.test(s[0])));
 const A2L=()=>A2Q.filter(q=>q[0]<=[2,4,6][LV()-1]);
 const DLGL=()=>DLGA.slice(0,[13,20,DLGA.length][LV()-1]);
-function lvSeg(){return `<div class="segc lvseg">${LV_NAMES.map((n,i)=>`<button data-act="glvl" data-v="${i+1}" aria-pressed="${LV()===i+1}">${n}</button>`).join('')}</div>`}
+const LV_NOTE=['مبتدئ: كلمات يومية قصيرة وجمل قصيرة، وحرف زائد واحد.','متوسط: كلمات المدينة والمعاملات وجمل أطول.','متقدم: كل الكلمات (الصحافة والبيئة والإقامة) وكل الأزمنة.'];
+function lvSeg(){return `<div class="segc lvseg">${LV_NAMES.map((n,i)=>`<button data-act="glvl" data-v="${i+1}" aria-pressed="${LV()===i+1}">${LV()===i+1?'✓ ':''}${n}</button>`).join('')}</div><p class="lvnote">${LV_NOTE[LV()-1]}</p>`}
 function poolWords(){const learned=VOCAB.filter(v=>P.srs[v.tr]&&lvOK(v));return learned.length>=8?learned:LVW()}
 function makeItems(type,arg){const mm=makeMastery(type);if(mm)return mm;
   if(type==='review'){let due=dueWords();if(!due.length)due=Object.keys(P.srs).filter(w=>W[w]);
@@ -2187,7 +2190,7 @@ function vHome(){
    <div class="widget">${ring(tx,P.goal)}<div><h2>${tx>=P.goal?'أنجزت هدف اليوم':'هدف اليوم '+P.goal+' نقطة'}</h2><p>${tx>=P.goal?'الشعلة مستمرة '+streakNow()+' يوم':'باقي '+(P.goal-tx)+' نقطة'}</p>
     <div class="week">${days.map(d=>`<i class="${(P.hist[d]||0)>0?'on':''} ${d===today()?'now':''}" style="height:${Math.max(4,Math.round(((P.hist[d]||0)/mx)*28))}px"></i>`).join('')}</div></div></div>
    <button class="hero" data-act="go" data-g="${hero.a}"><span class="ic">${ICON.cards}</span><span><span class="big">${hero.big}</span><br><span class="sm">${hero.sm}</span></span></button>
-   <section><h2 class="gtitle"><span>تابع</span></h2>${lvSeg()}<div class="group" style="margin-top:10px">
+   <section><h2 class="gtitle"><span>مستوى الألعاب</span></h2>${lvSeg()}<h2 class="gtitle" style="margin-top:14px"><span>تابع</span></h2><div class="group" style="margin-top:10px">
      ${gameCell('daily',P.dailyDone===today()?'<span class="v" style="color:var(--green)">✓ أنجزته</span>':'<span class="badge">+30</span>')}
      ${gameCell('kahoot')}
      ${gameCell('learn',`<span class="v">${VOCAB.filter(v=>!P.srs[v.tr]).length}</span>`)}
@@ -2203,7 +2206,7 @@ function wordOfDay(){const pool=BRIDGES.filter(b=>b.kind==='shift');const n=Math
 function vGames(){const due=dueWords().length;
   return `<div class="lt"><h1>الألعاب</h1><p>كل لعبة مأخوذة من أنجح فكرة في تطبيق مشهور</p></div>
   <div class="stack">
-   <section><h2 class="gtitle">مستوى الألعاب</h2>${lvSeg()}<p class="gfoot">${['مبتدئ: كلمات يومية قصيرة وجمل قصيرة، وحرف زائد واحد.','متوسط: كلمات المدينة والمعاملات وجمل أطول.','متقدم: كل الكلمات (الصحافة والبيئة والإقامة) وكل الأزمنة.'][LV()-1]}</p></section>
+   <section><h2 class="gtitle">مستوى الألعاب</h2>${lvSeg()}</section>
    <section><h2 class="gtitle">تحدٍّ</h2><div class="group">${gameCell('daily',P.dailyDone===today()?'<span class="v" style="color:var(--green)">✓</span>':'<span class="badge">+30</span>')}${gameCell('kahoot')}</div><p class="gfoot">عشرة أسئلة بالوقت ضد أربعة منافسين، والأسرع يربح أكثر.</p></section>
    <section><h2 class="gtitle">ألعاب الإتقان</h2><div class="group">${gameCell('dlg')}${gameCell('pairs')}${gameCell('dikte')}${gameCell('echo')}${gameCell('reply')}${gameCell('zaman')}${gameCell('spell')}${gameCell('sayi')}${gameCell('a2')}</div><p class="gfoot">الأذن أولاً ثم اللسان: تميّز الأصوات المتشابهة، تكتب ما تسمع، تردّد بصوتك، وتردّ كما يردّ الأتراك.</p></section>
    <section><h2 class="gtitle">تعلّم وثبّت</h2><div class="group">${gameCell('learn')}${gameCell('review',due?`<span class="badge">${due}</span>`:'')}${gameCell('match')}${gameCell('listen')}</div><p class="gfoot">مستوحاة من Drops وMemrise وAnki وDuolingo وPimsleur.</p></section>
