@@ -1883,7 +1883,18 @@ const PAIRS=[
 ["kul","عبد","kül","رماد","u / ü"],["un","طحين","ün","شهرة","u / ü"],["uç","طِر / طرف","üç","ثلاثة","u / ü"],["sur","سور","sür","قُد / ادهن","u / ü"],["kur","أسِّس","kür","علاج / حِمية","u / ü"],
 ["su","ماء","şu","ذاك","s / ş"],["kas","عضلة","kaş","حاجب","s / ş"],["tas","طاسة","taş","حجر","s / ş"],["bas","اضغط","baş","رأس","s / ş"],["sis","ضباب","şiş","سيخ","s / ş"],["sal","طوف","şal","شال","s / ş"],
 ["cam","زجاج","çam","صنوبر","c / ç"],["can","روح","çan","جرس","c / ç"],["sac","صفيحة معدن","saç","شعر الرأس","c / ç"],["acı","مُرّ / ألم","açı","زاوية","c / ç"],
-["at","حصان","et","لحم","a / e"],["kal","ابقَ","kel","أصلع","a / e"],["dal","غصن","del","اثقب","a / e"]
+["at","حصان","et","لحم","a / e"],["kal","ابقَ","kel","أصلع","a / e"],["dal","غصن","del","اثقب","a / e"],
+["bul","اعثر على","pul","طابع بريد","b / p"],["bil","اعرف","pil","بطارية","b / p"],["bak","انظر","pak","نظيف","b / p"],["boz","اكسِر / أفسِد","poz","وضعية التصوير","b / p"],
+["var","يوجد","far","ضوء السيارة","v / f"],["gül","وردة","kül","رماد","g / k"],["gel","تعال","kel","أصلع","g / k"],["göz","عين","köz","جمر","g / k"],
+["kın","غِمد","kin","حقد","ı / i"],["ılık","فاتر","ilik","نخاع","ı / i"],
+["ot","عشب","öt","غرِّد","o / ö"],["çok","كثير","çök","انهَر / اجلس","o / ö"],
+["kus","تقيّأ","küs","مُخاصِم","u / ü"],["tur","جولة","tür","نوع","u / ü"],
+["sen","أنت","şen","مَرِح","s / ş"],["kıs","اخفض (الصوت)","kış","شتاء","s / ş"],
+["cin","جنّي","Çin","الصين","c / ç"],["kaç","كم","kaş","حاجب","ç / ş"],
+["bal","عسل","bel","خَصر","a / e"],["yan","جانب","yen","اغلب","a / e"],["sar","لُفّ","ser","انشُر / افرش","a / e"],
+["yaz","صيف / اكتب","yas","حِداد","z / s"],["kaz","إوزّة","kas","عضلة","z / s"],["kız","بنت","kıs","اخفض (الصوت)","z / s"],
+["eli","يده","elli","خمسون","l / ll"],["eti","لحمه","etti","فعل / صار","t / tt"],
+["hala","عمّة","hâlâ","ما زال","a / â"],["kar","ثلج","kâr","ربح","a / â"],["öğle","الظهر","öyle","هكذا","ğ / y"]
 ];
 // what do you say? a Turkish line and the natural reply
 const REPLY=[
@@ -2037,7 +2048,7 @@ const normT=s=>lower(String(s||'')).replace(/[’'`]/g,'').replace(/[.,!?;:"“�
 const foldT=s=>s.replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/[âà]/g,'a').replace(/î/g,'i').replace(/û/g,'u');
 const bigSpk=t=>`<div style="text-align:center">${spkBtn(t,1)}<div style="margin-top:4px"><button class="link" data-act="slow" data-t="${esc(t)}">أبطأ</button></div></div>`;
 const oneWord=v=>/^[a-zçğıöşüâî]{3,9}$/.test(lower(v.tr));
-function mkPairs(n){return pick(PAIRS,n).map(p=>{const k=Math.random()<.5?0:2;const w=p[k];
+function mkPairs(n){const seen=P.pairSeen||[];let pool=PAIRS.filter(p=>!seen.includes(p[0]+p[2]));if(pool.length<n){P.pairSeen=[];pool=PAIRS}const ch=pick(pool,n);P.pairSeen=[...(P.pairSeen||[]),...ch.map(p=>p[0]+p[2])].slice(-40);save();return ch.map(p=>{const k=Math.random()<.5?0:2;const w=p[k];
   return mcq(bigSpk(w),[p[0],p[2]],w,{q:'استمع جيداً: أيّ كلمة سمعت؟',trOpts:1,two:1,say:w,autoSay:1,
     why:`${spkBtn(p[0])} <b class="tr">${esc(p[0])}</b> = ${esc(p[1])} &nbsp;·&nbsp; ${spkBtn(p[2])} <b class="tr">${esc(p[2])}</b> = ${esc(p[3])}<br>الفرق في الحرفين: <b class="tr">${esc(p[4])}</b>`})})}
 function mkReply(n){return pick(REPL(),n).map(r=>{const others=pick(REPLY.filter(x=>x[2]!==r[2]),3).map(x=>x[2]);
