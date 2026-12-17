@@ -141,6 +141,7 @@ button{font:inherit;color:inherit}
 .segc button{border:0;background:none;border-radius:7px;padding:5px 12px;font-size:14px;font-weight:500;cursor:pointer;flex:1;white-space:nowrap}
 .lvseg button{padding:9px 4px;font-size:15px;color:var(--muted)}
 .lvseg button[aria-pressed="true"]{background:linear-gradient(90deg,#E0489A,#7B3FE4)!important;color:#fff!important;font-weight:700;box-shadow:0 2px 10px rgba(123,63,228,.45)!important}
+.lvb{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:linear-gradient(90deg,#E0489A,#7B3FE4);color:#fff;white-space:nowrap}
 .lvnote{font-size:13px;color:var(--muted);margin:6px 4px 0;line-height:1.5}
 .segc button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
 .banner{background:var(--orange-soft);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}
@@ -1976,19 +1977,28 @@ function arDistract(v,n=3){const ok=VOCAB.filter(x=>!clash(v,x));const same=ok.f
 /* ---- game level: 1 beginner, 2 intermediate, 3 advanced (P.glvl) ---- */
 const LV_NAMES=['مبتدئ','متوسط','متقدم'];
 const LV_C1=['greet','qwords','cafe','transport','market','home','time','people','body','colors','fruit','clothes','weather','kitchen','verbs','feel'];
-const LV_C2=[...LV_C1,'city','health','phone','money','travel','office','hobby','school','work','mine'];
+const LV_CM=['city','health','phone','money','travel','office','hobby','school','work','mine'];
+const LV_CA=['press','env','legal','a2u1','a2u2','a2u3','a2u4','a2u5','a2u6'];
 const LV=()=>P.glvl||1;
-const lvOK=v=>LV()>=3||(LV()===2?LV_C2:LV_C1).includes(v.cat)&&(LV()===2||lower(v.tr).length<=7);
+/* each level has its OWN pool, so the change is felt: 1 = short everyday words, 2 = city & paperwork (+ longer everyday words), 3 = press, environment, residency and A2 words */
+const lvOK=v=>{const l=LV(),n=lower(v.tr).length;if(l===1)return LV_C1.includes(v.cat)&&n<=6;if(l===2)return LV_CM.includes(v.cat)||(LV_C1.includes(v.cat)&&n>=7);return LV_CA.includes(v.cat)};
 const LVW=()=>{const a=VOCAB.filter(lvOK);return a.length>=20?a:VOCAB};
 const wcount=s=>String(s).split(' ').length;
-const SENTL=()=>{const m=[4,6,99][LV()-1];const a=SENTS.filter(s=>wcount(s.tr)<=m);return a.length>=10?a:SENTS};
+let _sx=null;const SENTX=()=>_sx||(_sx={z:ZAMAN.map(z=>({tr:z[0],ar:z[1]})),d1:DLGA.slice(0,20).flatMap(d=>d.L.map(l=>({tr:l[1],ar:l[2]}))),d2:DLGA.slice(20).flatMap(d=>d.L.map(l=>({tr:l[1],ar:l[2]})))});
+const SENTL=()=>{const l=LV(),x=SENTX();let a;
+  if(l===1)a=SENTS.filter(s=>wcount(s.tr)<=4);
+  else if(l===2)a=[...SENTS,...x.z,...x.d1].filter(s=>wcount(s.tr)>=4&&wcount(s.tr)<=7);
+  else a=[...x.z,...x.d2].filter(s=>wcount(s.tr)>=5&&wcount(s.tr)<=10);
+  return a.length>=10?a:SENTS};
 const ZAM_K=()=>[['y','d','e'],['y','d','e','r'],['d','m','y','e','r']][LV()-1];
-const ZAML=()=>ZAMAN.filter(z=>ZAM_K().includes(z[2])&&(LV()>1||wcount(z[0])<=4));
-const REPL=()=>{const m=[3,5,99][LV()-1];return REPLY.filter(r=>wcount(r[2])<=m&&wcount(r[0])<=m+2)};
-const SAYIL=()=>SAYI.filter(s=>LV()>=3||(LV()===1?(/^\d{1,2}$/.test(s[1])||/^\d{1,2}:(00|30)$/.test(s[1])):!/^\d{4}$/.test(s[1])||s[1]==='1000'||/lira/.test(s[0])));
-const A2L=()=>A2Q.filter(q=>q[0]<=[2,4,6][LV()-1]);
-const DLGL=()=>DLGA.slice(0,[13,20,DLGA.length][LV()-1]);
-const LV_NOTE=['مبتدئ: كلمات يومية قصيرة وجمل قصيرة، وحرف زائد واحد.','متوسط: كلمات المدينة والمعاملات وجمل أطول.','متقدم: كل الكلمات (الصحافة والبيئة والإقامة) وكل الأزمنة.'];
+const ZAML=()=>{const l=LV();const a=ZAMAN.filter(z=>ZAM_K().includes(z[2])&&(l===1?wcount(z[0])<=4:l===2?true:wcount(z[0])>=4));return a.length>=8?a:ZAMAN.filter(z=>ZAM_K().includes(z[2]))};
+const REPL=()=>{const l=LV();const a=REPLY.filter(r=>l===1?wcount(r[2])<=2:l===2?wcount(r[2])>=2&&wcount(r[2])<=4:wcount(r[2])>=3||wcount(r[0])>=4);return a.length>=6?a:REPLY};
+const SAYIL=()=>{const l=LV();return SAYI.filter(s=>{const v=s[1],t=s[0];if(l===1)return /^\d{1,2}$/.test(v)||/^Saat \S+( buçuk)?\.$/.test(t)&&!/ç|var|geç/.test(t.slice(5));if(l===2)return /^\d{3}$/.test(v)||(/lira/.test(t)&&v.length<=3)||/buçuk/.test(t);return /^\d{4}$/.test(v)||/çeyrek|var\.|geçiyor/.test(t)||(/lira/.test(t)&&v.length>=4)})};
+const A2L=()=>A2Q.filter(q=>q[0]>=[1,3,5][LV()-1]&&q[0]<=[2,4,6][LV()-1]);
+const DLGL=()=>LV()===1?DLGA.slice(0,13):LV()===2?DLGA.slice(13,26):DLGA.slice(20);
+const PAIR_LV={'a / e':1,'b / p':1,'v / f':1,'g / k':1,'z / s':1,'s / ş':1,'ı / i':2,'c / ç':2,'ç / ş':2,'o / ö':2,'u / ü':3,'l / ll':3,'t / tt':3,'a / â':3,'ğ / y':3};
+const PAIRL=()=>{const l=LV();const a=PAIRS.filter(p=>(PAIR_LV[p[4]]||2)===l);return a.length>=6?a:PAIRS};
+const LV_NOTE=['مبتدئ: كلمات يومية قصيرة (3–6 حروف)، جمل من 2–4 كلمات، أرقام حتى 99، ثلاثة أزمنة، والأصوات الأسهل (a/e، b/p، s/ş).','متوسط: كلمات المدينة والصحة والبنك والدوائر، جمل من 4–7 كلمات، أرقام بالمئات، أربعة أزمنة، وأصوات ı/i وo/ö وc/ç.','متقدم: كلمات الصحافة والبيئة والإقامة ومنهج A2، جمل طويلة من الحوارات، أرقام بالآلاف والساعة بالدقائق، خمسة أزمنة، وأصعب الأصوات (u/ü، elli، hâlâ).'];
 function lvSeg(){return `<div class="segc lvseg">${LV_NAMES.map((n,i)=>`<button data-act="glvl" data-v="${i+1}" aria-pressed="${LV()===i+1}">${LV()===i+1?'✓ ':''}${n}</button>`).join('')}</div><p class="lvnote">${LV_NOTE[LV()-1]}</p>`}
 function poolWords(){const learned=VOCAB.filter(v=>P.srs[v.tr]&&lvOK(v));return learned.length>=8?learned:LVW()}
 function makeItems(type,arg){const mm=makeMastery(type);if(mm)return mm;
@@ -2010,7 +2020,7 @@ function makeItems(type,arg){const mm=makeMastery(type);if(mm)return mm;
     ...pick(LVW(),5).map(v=>mcq(`<div style="text-align:center">${spkBtn(v.tr,1)}</div>`,[v.ar,...arDistract(v).map(x=>x.ar)],v.ar,{q:'استمع: ماذا سمعت؟',say:v.tr,autoSay:1,word:v.tr,full:v.tr}))]}
   if(type==='bridges'){return pick(BRIDGES,10).map(b=>{const others=pick(BRIDGES.filter(x=>x.tr!==b.tr&&x.ar!==b.ar),3).map(x=>x.ar);
     return mcq(`<div class="prompt"><span class="tr">${esc(b.tr)}</span>${spkBtn(b.tr)}</div>`,[b.ar,...others],b.ar,{q:'ماذا تعني في التركية؟ (احذر الفخاخ)',say:b.tr,bridge:b})})}
-  if(type==='order'){return pick(SENTS.filter(s=>s.tr.split(' ').length>=3&&s.tr.split(' ').length<=[4,6,7][LV()-1]),8).map(s=>({kind:'order',s,toks:shuffle(s.tr.split(' ').map((t,i)=>({t,i})))}))}
+  if(type==='order'){return pick(SENTL().filter(s=>s.tr.split(' ').length>=3&&s.tr.split(' ').length<=[4,7,9][LV()-1]),8).map(s=>({kind:'order',s,toks:shuffle(s.tr.split(' ').map((t,i)=>({t,i})))}))}
   if(type==='build'){return pick(BUILD,8).map(b=>{const extra=[];b.p.slice(1).forEach(part=>{const set=SUFFIX_SETS.find(st=>st.includes(part));if(set){const sib=set.filter(x=>x!==part&&!b.p.includes(x));if(sib.length)extra.push(sib[Math.random()*sib.length|0])}});
     const blocks=[...b.p.map((t,i)=>({t,i,root:i===0})),...pick(extra,Math.min(3,extra.length)).map(t=>({t,i:-1}))];return {kind:'build',b,blocks:shuffle(blocks)}})}
   if(type==='match'){const pool=poolWords();return [0,1,2].map(()=>({kind:'match',pairs:pick(pool,5)}))}
@@ -2048,7 +2058,7 @@ const normT=s=>lower(String(s||'')).replace(/[’'`]/g,'').replace(/[.,!?;:"“�
 const foldT=s=>s.replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/[âà]/g,'a').replace(/î/g,'i').replace(/û/g,'u');
 const bigSpk=t=>`<div style="text-align:center">${spkBtn(t,1)}<div style="margin-top:4px"><button class="link" data-act="slow" data-t="${esc(t)}">أبطأ</button></div></div>`;
 const oneWord=v=>/^[a-zçğıöşüâî]{3,9}$/.test(lower(v.tr));
-function mkPairs(n){const seen=P.pairSeen||[];let pool=PAIRS.filter(p=>!seen.includes(p[0]+p[2]));if(pool.length<n){P.pairSeen=[];pool=PAIRS}const ch=pick(pool,n);P.pairSeen=[...(P.pairSeen||[]),...ch.map(p=>p[0]+p[2])].slice(-40);save();return ch.map(p=>{const k=Math.random()<.5?0:2;const w=p[k];
+function mkPairs(n){const seen=P.pairSeen||[];const PL=PAIRL();let pool=PL.filter(p=>!seen.includes(p[0]+p[2]));if(pool.length<n){P.pairSeen=[];pool=PL}const ch=pool.length>=n?pick(pool,n):[...pool,...pick(PL.filter(p=>!pool.includes(p)),n-pool.length)];P.pairSeen=[...(P.pairSeen||[]),...ch.map(p=>p[0]+p[2])].slice(-40);save();return ch.map(p=>{const k=Math.random()<.5?0:2;const w=p[k];
   return mcq(bigSpk(w),[p[0],p[2]],w,{q:'استمع جيداً: أيّ كلمة سمعت؟',trOpts:1,two:1,say:w,autoSay:1,
     why:`${spkBtn(p[0])} <b class="tr">${esc(p[0])}</b> = ${esc(p[1])} &nbsp;·&nbsp; ${spkBtn(p[2])} <b class="tr">${esc(p[2])}</b> = ${esc(p[3])}<br>الفرق في الحرفين: <b class="tr">${esc(p[4])}</b>`})})}
 function mkReply(n){return pick(REPL(),n).map(r=>{const others=pick(REPLY.filter(x=>x[2]!==r[2]),3).map(x=>x[2]);
@@ -2056,14 +2066,14 @@ function mkReply(n){return pick(REPL(),n).map(r=>{const others=pick(REPLY.filter
 function mkZaman(n){const ks=ZAM_K();const out=[];const per=Math.max(1,Math.ceil(n/ks.length));
   ks.forEach(k=>out.push(...pick(ZAML().filter(z=>z[2]===k),per)));
   return pick(out,n).map(z=>mcq(`<div class="prompt" style="flex-direction:column;align-items:center">${spkBtn(z[0],1)}<span class="tr" style="font-size:21px;text-align:center">${esc(z[0])}</span></div>`,ks.map(k=>TENSE_L[k][0]),TENSE_L[z[2]][0],{q:'متى يحدث هذا؟',say:z[0],autoSay:1,why:`${esc(z[1])}<br><b>${esc(TENSE_L[z[2]][0])}</b>: ${esc(TENSE_L[z[2]][1])}`}))}
-function mkDikte(nw,ns){const ml=[5,7,9][LV()-1];let dp=poolWords().filter(v=>oneWord(v)&&lower(v.tr).length<=ml);if(dp.length<nw)dp=LVW().filter(v=>oneWord(v)&&lower(v.tr).length<=ml);const ws=pick(dp,nw).map(v=>({kind:'type',mode:'tr',say:v.tr,answer:v.tr,ar:v.ar,autoSay:1,noWhy:1}));
-  const ss=pick(SENTS.filter(s=>s.tr.split(' ').length<=[3,4,5][LV()-1]),ns).map(s=>({kind:'type',mode:'tr',say:s.tr,answer:s.tr,ar:s.ar,autoSay:1,noWhy:1}));
+function mkDikte(nw,ns){const ml=[6,8,9][LV()-1];let dp=poolWords().filter(v=>oneWord(v)&&lower(v.tr).length<=ml);if(dp.length<nw)dp=LVW().filter(v=>oneWord(v)&&lower(v.tr).length<=ml);const ws=pick(dp,nw).map(v=>({kind:'type',mode:'tr',say:v.tr,answer:v.tr,ar:v.ar,autoSay:1,noWhy:1}));
+  const ss=pick(SENTL().filter(s=>s.tr.split(' ').length<=[3,5,7][LV()-1]),ns).map(s=>({kind:'type',mode:'tr',say:s.tr,answer:s.tr,ar:s.ar,autoSay:1,noWhy:1}));
   return [...ws,...ss]}
 function mkSayi(n){return pick(SAYIL(),n).map(s=>({kind:'type',mode:'num',say:s[0],answer:s[1],autoSay:1,noWhy:1}))}
-function mkEcho(){const a=pick(SENTS.filter(s=>s.tr.split(' ').length<=[3,5,6][LV()-1]),3).map(s=>[s.tr,s.ar]);const b=pick(ZAML(),3).map(z=>[z[0],z[1]]);const c=pick(REPL(),2).map(r=>[r[2],r[3]]);
+function mkEcho(){const a=pick(SENTL().filter(s=>s.tr.split(' ').length<=[4,6,8][LV()-1]),3).map(s=>[s.tr,s.ar]);const b=pick(ZAML(),3).map(z=>[z[0],z[1]]);const c=pick(REPL(),2).map(r=>[r[2],r[3]]);
   return [...a,...b,...c].map(([tr,ar])=>({kind:'echo',say:tr,answer:tr,ar,autoSay:1,noWhy:1}))}
 const SIM={'ı':'i','i':'ı','o':'ö','ö':'o','u':'ü','ü':'u','s':'ş','ş':'s','c':'ç','ç':'c','g':'ğ','ğ':'g','a':'e','e':'a'};
-function mkSpell(n){const ml=[5,7,8][LV()-1];let pool=poolWords().filter(v=>oneWord(v)&&lower(v.tr).length<=ml);if(pool.length<n)pool=LVW().filter(v=>oneWord(v)&&lower(v.tr).length<=ml);
+function mkSpell(n){const ml=[5,7,9][LV()-1];let pool=poolWords().filter(v=>oneWord(v)&&lower(v.tr).length<=ml);if(pool.length<n)pool=LVW().filter(v=>oneWord(v)&&lower(v.tr).length<=ml);
   return pick(pool,n).map(v=>{const w=lower(v.tr);const ls=[...w];const nd=LV()===1?1:2,ns=[0,1,2][LV()-1];const dec=[];for(const ch of shuffle(ls)){if(dec.length>=ns)break;const d=SIM[ch];if(d&&!ls.includes(d)&&!dec.includes(d))dec.push(d)}
     while(dec.length<nd){const r='aeiklmnrstyz'[Math.random()*12|0];if(!dec.includes(r)&&!ls.includes(r)&&!(SIM[r]&&ls.includes(SIM[r]))&&LV()===1||(!dec.includes(r)&&LV()>1))dec.push(r)}
     return {kind:'spell',v,word:v.tr,say:v.tr,answer:w,autoSay:1,noWhy:1,letters:shuffle([...ls,...dec])}})}
@@ -2327,7 +2337,7 @@ function vPlay(){const it=G.items[G.i];const pct=G.i/G.items.length*100;
   if(it.kind==='match'){if(!it.state){it.state={left:shuffle(it.pairs.map(p=>p.tr)),right:shuffle(it.pairs.map(p=>p.ar)),done:[],a:null,b:null}}const m=it.state;
     body=`<p class="qlabel">طابق الأزواج<small>الجولة ${G.i+1} من ${G.items.length}</small></p><div class="match"><div class="col">${m.left.map(t=>`<button class="mi tr ${m.done.includes(t)?'done':''} ${m.a===t?'sel':''}" data-act="ml" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="col">${m.right.map(t=>{const p=it.pairs.find(x=>x.ar===t);return `<button class="mi ${m.done.includes(p.tr)?'done':''} ${m.b===t?'sel':''}" data-act="mr" data-v="${esc(t)}">${esc(t)}</button>`}).join('')}</div></div>`}
   if(it.kind==='type'||it.kind==='spell'||it.kind==='echo')body=vMastery(it);
-  return `<div class="play wrap"><div class="ptop">${closeBtn('quit')}<div class="prog"><i style="width:${pct}%"></i></div><span class="combo">${G.combo>=3?'×'+G.combo:''}</span></div>
+  return `<div class="play wrap"><div class="ptop">${closeBtn('quit')}<div class="prog"><i style="width:${pct}%"></i></div><span class="lvb">${LV_NAMES[LV()-1]}</span><span class="combo">${G.combo>=3?'×'+G.combo:''}</span></div>
    <div class="pbody">${body}</div>${fbar(it)}</div>`}
 function fbar(it){
   if(G.state==='q'){if(it.kind==='type')return `<div class="fbar"><div class="wrap"><button class="btn" data-act="tcheck">تحقّق</button></div></div>`;if(it.kind==='order'||it.kind==='build'||it.kind==='spell')return `<div class="fbar"><div class="wrap"><button class="btn" data-act="check" ${G.sel.length?'':'disabled'}>تحقّق</button></div></div>`;return ''}
